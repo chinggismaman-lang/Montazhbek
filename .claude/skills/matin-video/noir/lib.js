@@ -1,5 +1,5 @@
 // «Түнгі триллер» стилі: сурет салу құралдары
-const cv=document.getElementById('c'),X=cv.getContext('2d');const W=1080,H=1920,TAU=Math.PI*2;
+const cv=document.getElementById('c'),CX=cv.getContext('2d');let X=CX;const W=1080,H=1920,TAU=Math.PI*2;
 const COLD='#9CCBFF',RED='#FF2F40',WARM='#FFB765',INK='#04070E',PAPER='#EAF2FF';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,p)=>a+(b-a)*p;
 const pr=(t,a,d)=>cl((t-a)/d),eo=p=>1-Math.pow(1-p,3),eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
@@ -116,3 +116,5 @@ function glitch(T,a){if(a<=0)return;const n=Math.floor(T*24);for(let i=0;i<9;i++
 function cam(z,cx=W/2,cy=900,dx=0,dy=0,r=0){X.translate(W/2+dx,900+dy);X.scale(z,z);if(r)X.rotate(r);X.translate(-cx,-cy)}
 const shake=(T,a)=>[(rnd(Math.floor(T*30))-.5)*a,(rnd(Math.floor(T*30)+50)-.5)*a];
 function stamp(s,p,y=330,col=PAPER,px=62){if(p<=0)return;const n=Math.ceil(s.length*cl(p));G(()=>{X.font=`900 ${px}px M`;X.letterSpacing='6px';const w=X.measureText(s).width;rr(W/2-w/2-34,y-px*.85,w+62,px*1.7,8,'rgba(0,0,0,.55)');rect(W/2-w/2-34,y-px*.85,8,px*1.7,RED);txt(s.slice(0,n),W/2-w/2,y,px,col,{w:900,al:'left',sp:6})})}
+// қымбат (бұлыңғыр) суретті бір рет салып сақтау. key сахнада бірегей болсын
+const CACHE={};function cached(key,filter,fn){if(!CACHE[key]){const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},a=mk(),b=mk(),o=X;X=a.getContext('2d');fn();X=o;const g=b.getContext('2d');g.filter=filter;g.drawImage(a,0,0);CACHE[key]=b}X.drawImage(CACHE[key],0,0)}
