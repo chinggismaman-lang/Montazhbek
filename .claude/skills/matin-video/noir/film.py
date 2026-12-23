@@ -23,7 +23,7 @@ def join(out):
     P.append((F,18.2,30.2,None))
     fr=[(round(a*FPS),round(b*FPS)) for _,a,b,_ in P]; tot=sum(b-a for a,b in fr); mix=np.zeros((tot*SR//FPS+SR,2),np.float32); pos=0; ch=[]
     for (src,_,_,ai),(a,b) in zip(P,fr):
-        if ai is None: x=pcm(f'.matin/{F}/sfx.wav',a/FPS,(b-a)/FPS)*1.15; tail=0
+        if ai is None: x=pcm(f'.matin/{F}/sfx.wav',a/FPS,(b-a)/FPS)*1.8; tail=0
         else: x=pcm(f'Дайын/{E[ai]}_v1.mp4',a/FPS,(b-a)/FPS+.3); tail=int(.3*SR)
         k=int(.02*SR) if a else 1; x[:k]*=np.linspace(0,1,k)[:,None]
         if tail: x[-tail:]*=np.linspace(1,0,tail)[:,None]
