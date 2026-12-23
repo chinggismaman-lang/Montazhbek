@@ -1,0 +1,7 @@
+// node shot.js data.json outdir "t1,t2,cover" [workers]   |  seg: node shot.js data.json - "from:to" -> stdout jpeg
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(async()=>{const [,,df,out,arg]=process.argv,data=JSON.parse(fs.readFileSync(df));const b=await chromium.launch({args:['--allow-file-access-from-files']});
+const open=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.error('ҚАТЕ',e.message));await p.goto('file://'+path.join(__dirname,'page.html'));await p.evaluate(async()=>{for(const w of[600,800,900])await document.fonts.load(w+' 40px M','Aaәғқңөұүһіб1');await document.fonts.ready});const r=await p.evaluate(d=>window.setup(d),data);return[p,r]};
+const grab=(p,t)=>p.evaluate(t=>{t==='cover'?drawCover():draw(+t);return c.toDataURL('image/jpeg',.93).split(',')[1]},t);
+if(out==='-'){const [p]=await open();const [a,z]=arg.split(':').map(Number);for(let i=a;i<z;i++){const buf=Buffer.from(await grab(p,i/data.fps),'base64');if(!process.stdout.write(buf))await new Promise(r=>process.stdout.once('drain',r))}}
+else{const ts=arg.split(',');fs.mkdirSync(out,{recursive:true});await Promise.all([0,1,2].map(async k=>{const [p,r]=await open();if(!k)console.log(JSON.stringify(r));for(let i=k;i<ts.length;i+=3){try{fs.writeFileSync(path.join(out,`f${String(i).padStart(2,'0')}.jpg`),Buffer.from(await grab(p,ts[i]),'base64'))}catch(e){console.error(ts[i],e.message.slice(0,300))}}}))}
+await b.close()})();
