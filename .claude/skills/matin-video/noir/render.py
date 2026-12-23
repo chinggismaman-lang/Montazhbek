@@ -142,7 +142,7 @@ def pluck(f,d=1.1): t=T(d);return sum(np.sin(2*np.pi*f*k*t)*np.exp(-t*(3.5+k*1.6
 def crowd(a,b,g):
     """той шуы: алыстағы үн, жұмсақ"""
     n=int((b-a)*SR);t=np.arange(n)/SR;x=lp(hp(R.normal(0,.4,n),220),900)*(.7+.3*np.sin(2*np.pi*.7*t)*np.sin(2*np.pi*1.9*t)); put(a,x*np.minimum(1,t/.3)*np.minimum(1,(b-a-t)/.3),g)
-def clink(): return ding(2790,1.3)+.7*ding(3720,1.1)+.4*ding(5210,.8)
+def clink(): return ding(2790,1.3)+.7*ding(3720,1.3)+.4*ding(5210,1.3)
 def sfx4():
     e=D['voice']; c=P('Сағат он'); w=P('Әйелі қызын'); k=P('Қуат жан-жағына'); h=P('Он екі'); ay=P('Әйелі де тұрды'); q=P('Қуат оны'); r=P('Әріптесі қайтып'); y=P('Әйелі де жанына'); kt=P('Қолға түстің'); d=P('Асаба тілек'); n=P('Нүкте қозғалып'); z=P('Және дәл')
     crowd(0,c-.3,.16); crowd(w-.1,k,.09); crowd(h+.9,P('Он екі де'),.07); crowd(ay-.1,q,.08); crowd(r,kt-.1,.08); crowd(d-.1,n-.1,.09)
