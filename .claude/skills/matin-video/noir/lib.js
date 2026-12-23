@@ -20,7 +20,7 @@ function txt(s,x,y,px,col,{w=800,al='center',max=0,sp=0,sh=0,shc='#000'}={}){G((
 function line(pts,lw,col,cap='round'){X.beginPath();pts.forEach((p,i)=>p.length>2?X.bezierCurveTo(...p):i?X.lineTo(...p):X.moveTo(...p));X.lineWidth=lw;X.lineCap=cap;X.lineJoin='round';X.strokeStyle=col;X.stroke()}
 // силуэт + жиек жарығы (dx,dy — жарық жағы)
 function sil(path,base,rim,dx=10,dy=0,a=1,lw=26){const p=typeof path==='string'?new Path2D(path):path;X.fillStyle=base;X.fill(p);
-  if(rim)G(()=>{X.clip(p);X.globalCompositeOperation='screen';X.globalAlpha=a;const q=new Path2D();q.rect(-3000,-3000,6000,6000);const s=new Path2D();s.addPath(p,new DOMMatrix().translate(-dx,-dy));q.addPath(s);
+  if(rim)G(()=>{X.clip(p);X.globalCompositeOperation='screen';X.globalAlpha*=a;const q=new Path2D();q.rect(-3000,-3000,6000,6000);const s=new Path2D();s.addPath(p,new DOMMatrix().translate(-dx,-dy));q.addPath(s);
     X.filter=`blur(${lw*.22}px)`;X.fillStyle=rim;X.fill(q,'evenodd')})}
 // ---- адамдар (бірлік: бас ≈ 230px) ----
 const MAN='M-58 160 C-56 120 -70 95 -86 52 C-106 -8 -98 -84 -40 -110 C10 -132 68 -112 80 -66 C85 -48 82 -38 86 -26 L90 -14 C87 -7 86 -3 91 6 C98 18 109 28 109 36 C109 44 98 45 92 47 C94 54 98 58 96 64 L89 69 C95 74 94 81 88 85 C92 100 88 114 70 119 C52 123 38 117 28 120 C24 134 28 146 34 162 Z';
