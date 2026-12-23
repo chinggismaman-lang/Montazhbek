@@ -1,0 +1,8 @@
+// node render.js frames "t1,t2" шығыс_папка | node render.js video басы соңы файл.mp4
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),http=require('http'),{spawn}=require('child_process');const FPS=30;
+(async()=>{const [,,mode,a,b,o]=process.argv;const srv=http.createServer((q,r)=>{const f=path.join(__dirname,path.normalize(decodeURIComponent(q.url.split('?')[0])));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg'}[path.extname(f)]||'font/woff2'});r.end(d)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
+const B=await chromium.launch(),p=await B.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.error('ҚАТЕ',e.message));await p.goto(`http://127.0.0.1:${srv.address().port}/film.html`);await p.evaluate(()=>window.ready);
+const fr=async t=>Buffer.from((await p.evaluate(t=>{t<0?cover():draw(t);return document.getElementById('c').toDataURL('image/jpeg',.95)},t)).split(',')[1],'base64');
+if(mode==='frames'){let i=0;for(const t of a.split(','))fs.writeFileSync(path.join(b,`f${String(i++).padStart(2,'0')}.jpg`),await fr(+t))}
+else{const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','17','-threads','2','-pix_fmt','yuv420p','-r',FPS,o],{stdio:['pipe','inherit','inherit']});for(let i=+a;i<+b;i++)if(!ff.stdin.write(await fr(i/FPS)))await new Promise(r=>ff.stdin.once('drain',r));ff.stdin.end();await new Promise(r=>ff.on('close',r))}
+await B.close();srv.close()})();
