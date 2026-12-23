@@ -210,7 +210,13 @@ def sfx5():
     # үнсіздік, сосын маска түседі
     put(z+.45,whoosh(.6),.2); put(z+1.05,lp(noise(.12),420)*np.exp(-T(.12)*32),1.1); put(u-.06,boom(1.6),.36)
     put(e+.45,boom(2),.5); pad(e+.5,D['dur']-.1,(196,246.9,293.7,392),.02); put(e+1.15,ding(784,1.4),.06)
-def sfx(): {'ep1':sfx1,'ep2':sfx2,'ep3':sfx3,'ep4':sfx4,'ep5':sfx5}[D.get('ep','ep1')](); save()
+def sfxfilm():
+    """фильм карточкалары: атауы, 5 тарау, соңы (film.js уақытымен бірдей)"""
+    drone(0,4.2,49,.06,1); put(.05,np.flip(whoosh(.8)),.3); put(.85,boom(2.6),.75); put(.9,crack(),.12); put(1.5,ding(587,2),.07); put(1.7,ding(880,2),.05)
+    for i in range(5):
+        t=4.2+i*2.8; drone(t,t+2.8,(55,55,52,49,58.3)[i],.045,.8); put(t+.02,boom(2),.6); put(t+.3,whoosh(.4),.16); put(t+.42,ding((440,466,494,523,587)[i],1.8),.08); put(t+1.3,heart(),.35)
+    t=18.2; pad(t,t+12,(196,246.9,293.7,392),.028); put(t+.4,boom(2),.4); put(t+1.5,ding(784,1.4),.06); put(t+2.8,ding(988,1.4),.06); put(t+6,ding(784,1.8),.03)
+def sfx(): {'ep1':sfx1,'ep2':sfx2,'ep3':sfx3,'ep4':sfx4,'ep5':sfx5,'film':sfxfilm}[D.get('ep','ep1')](); save()
 def drone_tail(): t=T(1.9);return (np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t))*np.exp(-t*1.2)
 def seg(a,b,o,limit):
     """бір бөлік; тұрып қалса — limit секундтан соң тоқтатып, қайта іске қосады"""
