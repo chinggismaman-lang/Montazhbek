@@ -2,7 +2,7 @@
  "name": "zhana-zhyl",
  "style": "zhana-zhyl",
  "lang": "kk",
- "voice": {"engine": "piper", "speaker": 2, "speed": 0.9},
+ "voice": {"engine": "piper", "speaker": 0, "speed": 1.0, "pitch": 0.9, "note": "Аяз ата, ayaz_voice.py"},
  "scenes": [
   {"art": "title", "text": "Қымбатты *достар!*"},
   {"art": "village", "text": "Міне, *ақ қарын* шашып, *Жаңа жыл* да келіп жетті!"},
