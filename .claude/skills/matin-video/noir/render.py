@@ -34,7 +34,7 @@ def tick(f=2200): t=T(.04);return np.sin(2*np.pi*f*t)*np.exp(-t*140)
 def drone(a,b,f,g,up=0):
     t=T(b-a);x=sum(np.sin(2*np.pi*q*t+i)*w for i,(q,w) in enumerate([(f,1),(f*1.006,.8),(f*1.5,.35),(f*2.01,.25),(f*3.02,.1*(1+up))]))*(.8+.2*np.sin(2*np.pi*.13*t))
     put(a,x*np.minimum(1,t/.5)*np.minimum(1,(b-a-t)/.5)*(1+up*t/(b-a)),g)
-def sfx():
+def sfx1():
     q=A('Қуат'); w=A('Әйелі'); k=A('Кешкі'); e=D['voice']
     drone(0,A('Ал'),55,.05,.7); drone(q-3,w+.3,65.4,.028); drone(w-.2,A('Қуат',1)+.3,73.4,.026); drone(A('Қуат',1)-.2,e,55,.05,1.1)
     put(A('скриншот')+.45,shutter(),.8); put(A('саусағы'),boom(.8),.25); put(A('бүкіл'),crack(),.45); put(A('өмірі'),boom(),.4)
@@ -61,8 +61,50 @@ def sfx():
     t=A('Жазған')
     while t<A('Ішімізде')-.7: put(t,heart(),.3); t+=.72
     put(A('Ішімізде')-.35,ding(740,.8),.11); put(A('сатқын'),boom(2.2),.34); put(e+.05,boom(2),.6); put(e+.5,drone_tail(),.1)
+def save():
     x=mix[:L]; x=np.tanh(x*1.1); x[-int(.5*SR):]*=np.linspace(1,0,int(.5*SR))
     with wave.open(wd+'/sfx.wav','wb') as f: f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((x*.9*32767).astype(np.int16).tobytes())
+def P(q):
+    q=[nz(w) for w in q.split()]; W=[nz(k['w']) for k in D['words']]
+    return next(D['words'][i]['s'] for i in range(len(W)) if W[i:i+len(q)]==q)
+def beats(a,b,step,g):
+    while a<b: put(a,heart(),g); a+=step
+def sfx2():
+    e=D['voice']; k=P('Кешкі ас'); z=P('Жұмаға'); n=A('Бейсенбі')
+    drone(0,P('Енді ақша'),55,.05,.8); drone(P('Енді ақша')-.2,k+.2,58.3,.04); drone(k-.2,z+.2,73.4,.026); drone(z-.2,n+.2,65.4,.032); drone(n-.2,e,55,.055,1.2)
+    put(A('сатқын'),boom(1.6),.34); put(A('Дүйсенбіде')-.1,ding(740,.7),.1); put(A('IT'),boom(1),.24)
+    for i in range(3): put(A('үш')-.25+i*.32,tick(1700),.2)
+    beats(P('Қуат хабарламаны'),P('Бәрі түсінікті')-.3,.9,.28)
+    for i in range(5): put(P('Арқасынан')+i*.3,ding(1500-i*120,.3),.03)
+    put(P('Бәрі түсінікті')-.2,whoosh(.3),.35); put(P('Бәрі түсінікті'),boom(1),.36)
+    for i in range(3): put(P('Бопсалаушы алыста')+i*.42,ding(1180,.5),.05+.02*i)
+    put(A('үстелде')-.1,boom(1.3),.36); put(A('Сәрсенбі')-.1,whoosh(.4),.2)
+    r=np.random.default_rng(3); t=P('Біреуі пернетақтаны')
+    while t<P('Біреуі кофе')-.15: put(t,click(),.2+.12*r.random()); t+=.07+.07*r.random()
+    put(P('Біреуі кофе')-.15,whoosh(.25),.22); put(A('ішіп')+.1,ding(2300,.25),.04)
+    put(A('Біреуінің')-.15,whoosh(.25),.22); put(A('дірілдейді')-.1,buzz(.6),.26)
+    put(P('Бәрі күдікті')-.1,boom(1.3),.42); beats(P('Бәрі күдікті')+.6,A('Жымиды')-.2,1.0,.26)
+    put(P('Отбасымен')-.15,whoosh(.35),.16); put(A('әріптесі'),lp(hp(noise(.3),900),5000)*.5,.18); put(P('Сенбідегі')-.15,whoosh(.35),.16)
+    put(A('Жымиды')+.08,ding(1760,1.3),.08); put(A('Жымиды'),boom(1.2),.26)
+    for i in range(6): put(P('Сосын телефонын')+.2+i*.35,lp(noise(.09),500)*np.exp(-T(.09)*40),.6-.06*i)
+    put(P('Дәл өзі')-.35,np.flip(whoosh(.35)),.3); put(P('Дәл өзі')+.35,boom(1.2),.34)
+    put(A('табылды')+.08,boom(.7),.42); put(A('табылды')+.08,click(),.6)
+    for i in range(12): put(P('Ақша бар')-.05+i*.045,click(),.22)
+    for i in range(4): put(P('Бірақ үйдегі')+.1+i*.5,ding(1320,.18),.05)
+    for i in range(3): put(A('қатал')-.12+i*.16,np.sign(np.sin(2*np.pi*440*T(.1)))*.4,.1)
+    put(k,lp(noise(z-k),600)*np.minimum(1,T(z-k)),.014)
+    for i in range(4): put(k+.4+i*.7,ding(2900+r.random()*500,.2),.022)
+    put(P('хабарлама келді')-.1,ding(660,1),.07); put(P('хабарлама келді')+.05,ding(880,1),.05); put(A('жаба'),lp(click(),1500),.5)
+    for i in range(8): put(P('Ол өз')+i*.18,tick(900),.06)
+    for i in range(3): put(A('бәрін')-.1+i*.3,ding(1046+i*130,.4),.06)
+    for i in range(7): put(P('Ешкім ештеңе')+.02+i*.13,tick(700),.12)
+    put(P('Ешкім ештеңе')+.6,boom(1.2),.2)
+    for i in range(3): put(n+i*.62,ding(392,1.6),.05)
+    v=P('дірілдеді')-.1; put(v,buzz(),.32); put(v,boom(1),.22); beats(v+.7,P('Ол тойдың')-.2,.76,.3)
+    put(P('Бопсалаушы ақшаны'),ding(520,.5),.08); put(A('қайда'),boom(.6),.26)
+    put(P('Ол тойдың')-.5,np.flip(whoosh(.5)),.22); put(A('мекенжайын')-.05,boom(2),.36); put(A('біледі')+.35,boom(1.2),.2)
+    put(e+.05,boom(2),.6); put(e+.5,drone_tail(),.1)
+def sfx(): {'ep1':sfx1,'ep2':sfx2}[D.get('ep','ep1')](); save()
 def drone_tail(): t=T(1.9);return (np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t))*np.exp(-t*1.2)
 def seg(a,b,o,limit):
     """бір бөлік; тұрып қалса — limit секундтан соң тоқтатып, қайта іске қосады"""
