@@ -12,6 +12,9 @@ def times():
         raw=subprocess.run(['ffmpeg','-v','error','-i',f'{WD}/scene{i:02d}.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
         x=np.frombuffer(raw,np.float32); k=int(VO[i]*SR); v[k:k+len(x)]+=x
         w=[dict(q,s=round(q['s']-s['s']+VO[i],3),e=round(q['e']-s['s']+VO[i],3)) for q in s['words']]
+        for q in w:  # Whisper қателескен екі сөз, тыңдап өлшенген уақыты
+            fix={'дастарқаныңызға':(24.28,25.12),'береке':(25.18,25.55),'тілейміз.':(25.57,26.08)}.get(q['w'])
+            if fix: q['s'],q['e']=fix
         ch=[[]]
         for q in w:
             if ch[-1] and (len(' '.join(a['w'] for a in ch[-1]+[q]))>19): ch.append([])
