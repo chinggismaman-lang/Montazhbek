@@ -115,6 +115,29 @@ def strip_stars(t):
     return t.replace("*", "")
 
 
+def apply_anchors(plan, scenes):
+    """Сахнадағы "anchors": {"сөз нөмірі": секунд} — сөйлем бастарын дауыстағы үзілістерге дәл байлау."""
+    ws, fix = [], {}
+    for sc, tl in zip(plan["scenes"], scenes):
+        for i, t in (sc.get("anchors") or {}).items():
+            fix[len(ws) + int(i)] = float(t)
+        ws += tl["words"]
+    ks = sorted(fix)
+    for a, b in zip(ks, ks[1:] + [None]):
+        seg = ws[a:b]
+        s0, e0 = seg[0]["s"], max(w["e"] for w in seg)
+        t0 = fix[a]
+        t1 = fix[b] - 0.3 if b is not None else max(e0, t0 + 0.3)
+        k = (t1 - t0) / max(0.01, e0 - s0)
+        prev = t0
+        for w in seg:
+            w["s"] = round(max(prev, t0 + (w["s"] - s0) * k), 3)
+            w["e"] = round(max(w["s"] + 0.05, t0 + (w["e"] - s0) * k), 3)
+            prev = w["s"] + 0.05
+    for tl in scenes:
+        tl["s"], tl["speech_e"] = tl["words"][0]["s"], tl["words"][-1]["e"]
+
+
 def voice_from_file(plan, wd, vc):
     """Пайдаланушы жіберген дайын дауыс: Whisper уақыты + мәтінмен сәйкестендіру, сахналарға бөлу."""
     src = vc["file"]
@@ -138,6 +161,7 @@ def voice_from_file(plan, wd, vc):
     for i in range(n):
         ws = [dict(w, s=round(w["s"] + LEAD, 3), e=round(w["e"] + LEAD, 3)) for w, o in zip(al, owner) if o == i]
         scenes.append({"i": i, "s": ws[0]["s"], "speech_e": ws[-1]["e"], "words": ws})
+    apply_anchors(plan, scenes)
     for i, sc in enumerate(scenes):
         nxt = scenes[i + 1]["s"] if i + 1 < n else dur
         sc["e"] = round(max(sc["speech_e"], nxt - GAP) if i + 1 < n else dur - 0.3, 3)
@@ -730,7 +754,7 @@ def cmd_raskadrovka(a):
             M.guides(fr)
             frames.append(fr)
             labels.append("%.1f с · %s" % (tt, sc.get("kind", "say")))
-    p = M.sheet(frames[:12], labels[:12], os.path.join(M.DIRS["sketch"], name + "_раскадровка.jpg"))
+    p = M.sheet(frames[:24], labels[:24], os.path.join(M.DIRS["sketch"], name + "_раскадровка.jpg"))
     print("раскадровка: " + p)
     print("сары сызық = қауіпсіз рамка, қызыл = Instagram батырмалары (видеода көрінбейді)")
 
@@ -790,9 +814,12 @@ def cmd_render(a):
 
 def cmd_oblozhka(a):
     plan, name, wd, tl = load_all(a.plan)
-    import tech
     os.makedirs(M.DIRS["out"] if "out" in M.DIRS else "Дайын", exist_ok=True)
     out = os.path.join("Дайын", name + "_обложка.jpg")
+    if plan.get("theme", {}).get("style") == "kollazh":
+        import shaq
+        return print("обложка: " + shaq.cover(make_renderer(plan, tl), out))
+    import tech
     print("обложка: " + tech.render_cover(plan, tl, out))
 
 

@@ -202,6 +202,14 @@ def label(text, px=66, sub=None, seed=1):
     return out
 
 
+def label_px(sc):
+    """Ұзын тақырып парақтан (нөмір болса — нөмірден) асып кетпесін."""
+    px, maxw = 66, 660 if sc.get("num") else 840
+    while oswald(px).getlength(sc["label"]) > maxw and px > 36:
+        px -= 2
+    return px
+
+
 RANSOM_STY = [((24, 22, 20), (245, 242, 235)), ((246, 243, 236), (24, 22, 20)), ((178, 38, 32), (250, 246, 240)),
               ((214, 196, 160), (30, 28, 26)), ((236, 232, 222), (178, 38, 32)), ((150, 108, 70), (250, 246, 240))]
 RANSOM_F = [("Oswald", 700), ("PTSerifBold", None), ("Rubik", 900), ("Oswald", 500)]
@@ -483,7 +491,7 @@ class KollazhRenderer:
         sc, tl = self.scenes[k]
         st, en = tl["s"], tl["speech_e"]
         X, Y, SW, SH = SHEET
-        sheet = self.C(("sheet", k), lambda: paper(SW, SH, PAPERS[k % len(PAPERS)], 100 + k, amp=6)[0])
+        sheet = self.C(("sheet", k), lambda: paper(SW, SH, tuple(sc.get("paper") or PAPERS[k % len(PAPERS)]), 100 + k, amp=6)[0])
         self.blend(fr, sheet, X + SW / 2, Y + SH / 2 + dy)
         oy = dy
         # тақырып
@@ -498,7 +506,7 @@ class KollazhRenderer:
             n = len(lets)
             per = min(0.07, 0.6 / max(1, n))
             for i, (im, lx, ly) in enumerate(lets):
-                tt = (t - st - 0.02 - i * per) / 0.18
+                tt = 1 if k == 0 and sc.get("instant") else (t - st - 0.02 - i * per) / 0.18
                 if tt <= 0:
                     continue
                 a = self.C(("rl", k, i), lambda im=im: im)
@@ -507,7 +515,7 @@ class KollazhRenderer:
                            M.clamp(tt * 3, 0, 1), 1.5 - 0.5 * p)
             title_h = th
         elif sc.get("label"):
-            lb = self.C(("label", k), lambda: label(sc["label"], 66, sc.get("label_sub"), 40 + k))
+            lb = self.C(("label", k), lambda: label(sc["label"], label_px(sc), sc.get("label_sub"), 40 + k))
             p = back((t - st + 0.1) / 0.35)
             self.blend(fr, lb, W / 2 + (30 if sc.get("num") else 0), ty + lb[1].shape[0] / 2 - 50,
                        M.clamp(p * 3, 0, 1), 1.25 - 0.25 * p)
@@ -525,8 +533,8 @@ class KollazhRenderer:
             p = back((t - t0) / 0.35)
             if p > 0:
                 self.blend(fr, nt, W / 2 + 30, Y + 990 + oy, M.clamp(p * 3, 0, 1), 1.2 - 0.2 * p)
-        # субтитр
-        if subs:
+        # субтитр ("subs": false — мәтін карточканың өзінде тұрса)
+        if subs and sc.get("subs", True):
             chs = self.chunks[k]
             for ci, ch in enumerate(chs):
                 nxt = chs[ci + 1]["s"] if ci + 1 < len(chs) else 1e9
@@ -540,7 +548,10 @@ class KollazhRenderer:
         X, Y, SW, SH = SHEET
         cy = Y + 560 + oy
         typ = art.get("type")
-        if typ == "phone":
+        if (typ or "").startswith("shaq"):
+            import shaq
+            shaq.draw(self, fr, k, art, t, st, en, oy)
+        elif typ == "phone":
             ph = self.C(("ph", k), lambda: icon("phone", 520))
             p = back((t - st) / 0.45)
             bob = math.sin(t * 2.2) * 8

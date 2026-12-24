@@ -1,0 +1,444 @@
+{
+ "name": "12-shaq",
+ "lang": "kk",
+ "voice": {
+  "engine": "file",
+  "file": "Бастапқы/12-shaq.mp3"
+ },
+ "theme": {
+  "style": "kollazh"
+ },
+ "music": "none",
+ "cover_title": "Ағылшынның 12 шағы – бір видеода",
+ "scenes": [
+  {
+   "kind": "hook",
+   "ransom": "12 ШАҚ",
+   "art": {
+    "type": "shaq_grid",
+    "done": 0,
+    "tick": false
+   },
+   "text": "Ағылшын тіліндегі *он екі* шақ.",
+   "anchors": {
+    "0": 0.28
+   },
+   "instant": true
+  },
+  {
+   "kind": "say",
+   "label": "ҮШ ШАҚ БАР",
+   "art": {
+    "type": "shaq_three"
+   },
+   "note": "әрқайсысы × 4",
+   "note_at": "Әрқайсысы",
+   "text": "Үш шақ бар: осы шақ, өткен шақ, келер шақ. Әрқайсысы *төртке* бөлінеді.",
+   "anchors": {
+    "0": 2.51,
+    "3": 3.56,
+    "5": 4.39,
+    "7": 5.23,
+    "9": 6.05
+   }
+  },
+  {
+   "kind": "say",
+   "label": "ТӨРТ ТҮРІ",
+   "art": {
+    "type": "shaq_kinds"
+   },
+   "text": "Simple – әдеттегі іс. Continuous – жүріп жатқан іс. Perfect – біткен іс. Perfect Continuous – біраздан бері жалғасқан іс.",
+   "anchors": {
+    "0": 7.98,
+    "3": 9.91,
+    "7": 12.38,
+    "10": 14.33
+   },
+   "subs": false
+  },
+  {
+   "kind": "say",
+   "ransom": "ОСЫ ШАҚ",
+   "paper": [
+    216,
+    230,
+    208
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq_section",
+    "time": 0
+   },
+   "text": "Осы шақ.",
+   "anchors": {
+    "0": 17.6
+   }
+  },
+  {
+   "kind": "say",
+   "num": 1,
+   "label": "PRESENT SIMPLE",
+   "paper": [
+    216,
+    230,
+    208
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 0,
+    "form": 0,
+    "en": "I work every day.",
+    "verb": "work",
+    "kk": "Күнде жұмыс істеймін.",
+    "n": 1
+   },
+   "text": "Present Simple: I work every day. Күнде жұмыс істеймін.",
+   "anchors": {
+    "0": 18.61,
+    "2": 19.86,
+    "6": 21.55
+   }
+  },
+  {
+   "kind": "say",
+   "num": 2,
+   "label": "PRESENT CONTINUOUS",
+   "paper": [
+    216,
+    230,
+    208
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 0,
+    "form": 1,
+    "en": "I am working now.",
+    "verb": "am working",
+    "kk": "Қазір жұмыс істеп жатырмын.",
+    "n": 2
+   },
+   "text": "Present Continuous: I am working now. Қазір жұмыс істеп жатырмын.",
+   "anchors": {
+    "0": 23.02,
+    "2": 24.43,
+    "6": 26.04
+   }
+  },
+  {
+   "kind": "say",
+   "num": 3,
+   "label": "PRESENT PERFECT",
+   "paper": [
+    216,
+    230,
+    208
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 0,
+    "form": 2,
+    "en": "I have finished.",
+    "verb": "have finished",
+    "kk": "Бітірдім.",
+    "n": 3
+   },
+   "text": "Present Perfect: I have finished. Бітірдім.",
+   "anchors": {
+    "0": 27.9,
+    "2": 29.18,
+    "5": 30.67
+   }
+  },
+  {
+   "kind": "say",
+   "num": 4,
+   "label": "PRESENT PERFECT CONTINUOUS",
+   "paper": [
+    216,
+    230,
+    208
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 0,
+    "form": 3,
+    "en": "I have been working for two hours.",
+    "verb": "have been working",
+    "kk": "Екі сағаттан бері жұмыс істеп жатырмын.",
+    "n": 4
+   },
+   "text": "Present Perfect Continuous: I have been working for two hours. Екі сағаттан бері жұмыс істеп жатырмын.",
+   "anchors": {
+    "0": 31.45,
+    "3": 33.56,
+    "10": 36.28
+   }
+  },
+  {
+   "kind": "say",
+   "ransom": "ӨТКЕН ШАҚ",
+   "paper": [
+    205,
+    219,
+    232
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq_section",
+    "time": 1
+   },
+   "text": "Өткен шақ.",
+   "anchors": {
+    "0": 39.23
+   }
+  },
+  {
+   "kind": "say",
+   "num": 5,
+   "label": "PAST SIMPLE",
+   "paper": [
+    205,
+    219,
+    232
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 1,
+    "form": 0,
+    "en": "I worked yesterday.",
+    "verb": "worked",
+    "kk": "Кеше жұмыс істедім.",
+    "n": 5
+   },
+   "text": "Past Simple: I worked yesterday. Кеше жұмыс істедім.",
+   "anchors": {
+    "0": 40.35,
+    "2": 41.66,
+    "5": 43.53
+   }
+  },
+  {
+   "kind": "say",
+   "num": 6,
+   "label": "PAST CONTINUOUS",
+   "paper": [
+    205,
+    219,
+    232
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 1,
+    "form": 1,
+    "en": "I was working at five.",
+    "verb": "was working",
+    "kk": "Сағат бесте жұмыс істеп жатқанмын.",
+    "n": 6
+   },
+   "text": "Past Continuous: I was working at five. Сағат бесте жұмыс істеп жатқанмын.",
+   "anchors": {
+    "0": 44.93,
+    "2": 46.37,
+    "7": 48.84
+   }
+  },
+  {
+   "kind": "say",
+   "num": 7,
+   "label": "PAST PERFECT",
+   "paper": [
+    205,
+    219,
+    232
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 1,
+    "form": 2,
+    "en": "I had finished before you came.",
+    "verb": "had finished",
+    "kk": "Сен келгенше бітіріп қойғанмын.",
+    "n": 7
+   },
+   "text": "Past Perfect: I had finished before you came. Сен келгенше бітіріп қойғанмын.",
+   "anchors": {
+    "0": 51.14,
+    "2": 52.25,
+    "8": 55.01
+   }
+  },
+  {
+   "kind": "say",
+   "num": 8,
+   "label": "PAST PERFECT CONTINUOUS",
+   "paper": [
+    205,
+    219,
+    232
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 1,
+    "form": 3,
+    "en": "I had been working for two hours before you came.",
+    "verb": "had been working",
+    "kk": "Сен келгенше екі сағат жұмыс істегенмін.",
+    "n": 8
+   },
+   "text": "Past Perfect Continuous: I had been working for two hours before you came. Сен келгенше екі сағат жұмыс істегенмін.",
+   "anchors": {
+    "0": 57.17,
+    "3": 59.18,
+    "13": 63.04
+   }
+  },
+  {
+   "kind": "say",
+   "ransom": "КЕЛЕР ШАҚ",
+   "paper": [
+    244,
+    224,
+    200
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq_section",
+    "time": 2
+   },
+   "text": "Келер шақ.",
+   "anchors": {
+    "0": 66.09
+   }
+  },
+  {
+   "kind": "say",
+   "num": 9,
+   "label": "FUTURE SIMPLE",
+   "paper": [
+    244,
+    224,
+    200
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 2,
+    "form": 0,
+    "en": "I will work tomorrow.",
+    "verb": "will work",
+    "kk": "Ертең жұмыс істеймін.",
+    "n": 9
+   },
+   "text": "Future Simple: I will work tomorrow. Ертең жұмыс істеймін.",
+   "anchors": {
+    "0": 67.22,
+    "2": 68.5,
+    "6": 70.66
+   }
+  },
+  {
+   "kind": "say",
+   "num": 10,
+   "label": "FUTURE CONTINUOUS",
+   "paper": [
+    244,
+    224,
+    200
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 2,
+    "form": 1,
+    "en": "I will be working at five.",
+    "verb": "will be working",
+    "kk": "Сағат бесте жұмыс істеп отырамын.",
+    "n": 10
+   },
+   "text": "Future Continuous: I will be working at five. Сағат бесте жұмыс істеп отырамын.",
+   "anchors": {
+    "0": 72.26,
+    "2": 73.9,
+    "8": 76.27
+   }
+  },
+  {
+   "kind": "say",
+   "num": 11,
+   "label": "FUTURE PERFECT",
+   "paper": [
+    244,
+    224,
+    200
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 2,
+    "form": 2,
+    "en": "I will have finished by six.",
+    "verb": "will have finished",
+    "kk": "Сағат алтыға дейін бітіріп қоямын.",
+    "n": 11
+   },
+   "text": "Future Perfect: I will have finished by six. Сағат алтыға дейін бітіріп қоямын.",
+   "anchors": {
+    "0": 78.6,
+    "2": 79.84,
+    "8": 82.77
+   }
+  },
+  {
+   "kind": "say",
+   "num": 12,
+   "label": "FUTURE PERFECT CONTINUOUS",
+   "paper": [
+    244,
+    224,
+    200
+   ],
+   "subs": false,
+   "art": {
+    "type": "shaq",
+    "time": 2,
+    "form": 3,
+    "en": "By six, I will have been working for two hours.",
+    "verb": "will have been working",
+    "kk": "Сағат алтыда жұмыс істегеніме екі сағат болады.",
+    "n": 12
+   },
+   "text": "Future Perfect Continuous: By six, I will have been working for two hours. Сағат алтыда жұмыс істегеніме екі сағат болады.",
+   "anchors": {
+    "0": 85.38,
+    "3": 87.49,
+    "13": 91.74
+   }
+  },
+  {
+   "kind": "say",
+   "label": "АҒЫЛШЫННЫҢ 12 ШАҒЫ",
+   "subs": false,
+   "art": {
+    "type": "shaq_grid",
+    "done": 12,
+    "stamp": "САҚТАП ҚОЙ"
+   },
+   "text": "Үш шақ, төрт түр. Болды, он екі!",
+   "anchors": {
+    "0": 95.33,
+    "2": 96.19,
+    "4": 97.13,
+    "5": 97.89
+   }
+  }
+ ]
+}
