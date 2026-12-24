@@ -805,7 +805,7 @@ def cmd_render(a):
     elif plan.get("look") == "altyn" and not plan.get("music"):
         import altyn
         pad = os.path.join(wd, "pad.wav")
-        altyn.make_pad(tl["dur"] + 1, pad)
+        (altyn.make_mystic if plan.get("pad") == "mystic" else altyn.make_pad)(tl["dur"] + 1, pad)
         plan.setdefault("music_volume", 0.5)
         plan["music"] = pad
     out = M.next_version(name)
@@ -838,6 +838,10 @@ def cmd_oblozhka(a):
     if plan.get("theme", {}).get("style") == "kollazh":
         import kollazh
         print("обложка: " + kollazh.render_cover(plan, os.path.join("Дайын", name + "_обложка.jpg")))
+        return
+    if plan.get("look") == "altyn" and plan.get("cover"):
+        import altyn
+        print("обложка: " + altyn.render_cover(plan, os.path.join("Дайын", name + "_обложка.jpg")))
         return
     import tech
     os.makedirs(M.DIRS["out"] if "out" in M.DIRS else "Дайын", exist_ok=True)

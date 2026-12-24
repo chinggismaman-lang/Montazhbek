@@ -5,7 +5,12 @@
   icon   — иконка аты (ICONS ішінен), label — иконка үстіндегі шағын жазу
   chip   — қай бөлім белсенді (plan["chips"] индексі)
   bg     — "navy" (әдепкі) | "warm" | "teal" | "night"
-  kind   — hook | say | features | places | cta
+  kind   — hook | say | features | places | cta | calendar | jump
+  big    — иконка орнына алып жазу: ["11", "МИНУТ"]; note/note_at — астындағы шағын дерек
+  calendar: "cal": {"title", "days", "first" (1-күннің бағаны 0..6), "gone": [5, 14], "at", "till"} — күндер бірінен соң бірі өшеді
+  jump:     "a": ["4", "ҚАЗАН"], "b": ["15", "ҚАЗАН"], "b_at": сөз, "gap": "10 күн жоқ" — екі дата
+  places-те 2 item да болады. Иконкалар: + tiara, hourglass, clock, globe, candle, cradle, fir
+  plan: "pad": "mystic" (жұмбақ фон әуені), "sub_w"/"sub_x" (субтитр ені/ығысуы), "wm_y", "cover": {"lines", "cal"}
   items  — features/places үшін: [{"icon", "label", "word"}] (word айтылғанда иконка жанады)
 """
 import math
@@ -149,6 +154,54 @@ def icon_strokes(name):
               (_arc(0.5, 0.6, 0.30, 0.1, 180, 360), g, 0.4)]
         top = np.concatenate([_arc(0.5, 0.2, 0.12, a0=150, a1=390), [(0.5, 0.47)], _arc(0.5, 0.2, 0.12, a0=150, a1=151, n=2)[:1]])
         S += [(top, g, 1.1), (_arc(0.5, 0.2, 0.04), g, 0.7)]
+    elif name == "tiara":  # папаның үш қабат тәжі
+        S += [(_bezier((0.27, 0.80), (0.10, 0.22), (0.5, 0.16), 40), g, 1.0), (_bezier((0.73, 0.80), (0.90, 0.22), (0.5, 0.16), 40), g, 1.0),
+              (_arc(0.5, 0.80, 0.23, 0.05), g, 1.0)]
+        for y, rx in ((0.66, 0.285), (0.51, 0.285), (0.36, 0.215)):
+            S.append((_arc(0.5, y, rx, 0.045, 0, 180), g, 0.9))
+            n = 5 if rx > 0.25 else 3
+            for i in range(n):
+                x = 0.5 + rx * 0.75 * (i / (n - 1) * 2 - 1)
+                S.append((_closed((x, y - 0.045), (x + 0.02, y - 0.01), (x, y + 0.025), (x - 0.02, y - 0.01)), g, 0.6))
+        S += [(_ln((0.5, 0.16), (0.5, 0.03)), g, 1.0), (_ln((0.455, 0.075), (0.545, 0.075)), g, 1.0),
+              (_bezier((0.36, 0.85), (0.33, 0.92), (0.27, 0.97)), g, 0.8), (_bezier((0.64, 0.85), (0.67, 0.92), (0.73, 0.97)), g, 0.8)]
+    elif name == "hourglass":
+        S += [(_rrect(0.2, 0.06, 0.8, 0.13, 0.02), g, 1.0), (_rrect(0.2, 0.87, 0.8, 0.94, 0.02), g, 1.0),
+              (_bezier((0.28, 0.13), (0.28, 0.40), (0.48, 0.5)), g, 1.0), (_bezier((0.72, 0.13), (0.72, 0.40), (0.52, 0.5)), g, 1.0),
+              (_bezier((0.48, 0.5), (0.28, 0.60), (0.28, 0.87)), g, 1.0), (_bezier((0.52, 0.5), (0.72, 0.60), (0.72, 0.87)), g, 1.0),
+              (_ln((0.34, 0.31), (0.66, 0.31)), g, 0.6), (_ln((0.5, 0.36), (0.5, 0.78)), "w", 0.6),
+              (_bezier((0.32, 0.86), (0.5, 0.62), (0.68, 0.86)), g, 0.8)]
+        for x, y in ((0.43, 0.36), (0.5, 0.35), (0.57, 0.36), (0.42, 0.82), (0.5, 0.80), (0.58, 0.82)):
+            S.append((_arc(x, y, 0.008), "w", 0.6))
+    elif name == "clock":
+        S += [(_arc(0.5, 0.5, 0.42, a0=-90, a1=270), g, 1.0), (_arc(0.5, 0.5, 0.37), g, 0.4)]
+        for i in range(12):
+            a = math.radians(i * 30)
+            q = 0.30 if i % 3 == 0 else 0.33
+            S.append((_ln((0.5 + q * math.cos(a), 0.5 + q * math.sin(a)), (0.5 + 0.36 * math.cos(a), 0.5 + 0.36 * math.sin(a))), g, 0.8))
+        S += [(_ln((0.5, 0.5), (0.5, 0.21)), "w", 0.9), (_ln((0.5, 0.5), (0.34, 0.41)), "w", 1.1),
+              (_arc(0.5, 0.5, 0.29, a0=-90, a1=-24), "r", 1.3), (_arc(0.5, 0.5, 0.015), "w", 0.9)]
+    elif name == "globe":
+        S += [(_arc(0.5, 0.5, 0.4), g, 1.0), (_arc(0.5, 0.5, 0.17, 0.4), g, 0.6), (_ln((0.5, 0.1), (0.5, 0.9)), g, 0.5),
+              (_ln((0.1, 0.5), (0.9, 0.5)), g, 0.6), (_arc(0.5, 0.17, 0.27, 0.11, 0, 180), g, 0.5), (_arc(0.5, 0.83, 0.27, 0.11, 180, 360), g, 0.5),
+              (_ln((0.55, 0.02), (0.46, 0.2), (0.57, 0.36), (0.44, 0.54), (0.56, 0.7), (0.45, 0.84), (0.52, 0.98)), "r", 1.3)]
+    elif name == "candle":
+        S += [(_rrect(0.4, 0.42, 0.6, 0.84, 0.02), g, 1.0), (_ln((0.5, 0.42), (0.5, 0.35)), g, 0.8),
+              (_bezier((0.5, 0.33), (0.40, 0.26), (0.5, 0.1)), "w", 0.9), (_bezier((0.5, 0.33), (0.60, 0.26), (0.5, 0.1)), "w", 0.9),
+              (_arc(0.5, 0.86, 0.26, 0.05), g, 1.0), (_arc(0.8, 0.85, 0.06), g, 0.8), (_bezier((0.44, 0.42), (0.45, 0.56), (0.47, 0.42)), g, 0.6)]
+    elif name == "cradle":
+        S += [(_ln((0.12, 0.42), (0.2, 0.7), (0.8, 0.7), (0.88, 0.42), (0.12, 0.42)), g, 1.0),
+              (_arc(0.5, 0.42, 0.42, 0.44, 40, 140), g, 1.0), (_bezier((0.12, 0.42), (0.14, 0.14), (0.46, 0.2)), g, 0.9),
+              (_bezier((0.46, 0.2), (0.44, 0.32), (0.46, 0.42)), g, 0.7), (_arc(0.3, 0.36, 0.055), "w", 0.8)]
+        for x in (0.34, 0.5, 0.66):
+            S.append((_ln((x, 0.47), (x, 0.65)), g, 0.5))
+    elif name == "fir":
+        S += [(_spark(0.5, 0.1, 0.09, 0.35), "w", 0.9),
+              (_ln((0.5, 0.18), (0.34, 0.38), (0.42, 0.38), (0.25, 0.60), (0.36, 0.60), (0.17, 0.84), (0.83, 0.84), (0.64, 0.60),
+                   (0.75, 0.60), (0.58, 0.38), (0.66, 0.38), (0.5, 0.18)), g, 1.0), (_rrect(0.45, 0.84, 0.55, 0.95, 0.01), g, 0.9),
+              (_bezier((0.40, 0.42), (0.5, 0.5), (0.63, 0.42)), g, 0.5), (_bezier((0.31, 0.65), (0.5, 0.76), (0.70, 0.65)), g, 0.5)]
+        for x, y in ((0.5, 0.33), (0.43, 0.55), (0.58, 0.57), (0.34, 0.76), (0.52, 0.78), (0.68, 0.76)):
+            S.append((_arc(x, y, 0.022), "r", 0.7))
     elif name == "lesson":
         S += [(_rrect(0.06, 0.14, 0.94, 0.72, 0.04), g, 1.0), (_closed((0.43, 0.29), (0.43, 0.53), (0.62, 0.41)), g, 1.0),
               (_ln((0.13, 0.64), (0.87, 0.64)), g, 0.5), (_ln((0.13, 0.64), (0.42, 0.64)), "w", 0.9), (_arc(0.42, 0.64, 0.02), "w", 0.9),
@@ -195,7 +248,7 @@ def draw_icon(strokes, size, prog, prog_r=None, lw=7):
 def text_block(items, shown, px, maxw, hl=(), align="center", hide_future=True, weight=800):
     f = font(px, weight)
     sp = f.getlength(" ")
-    words = [it["w"] for it in items]
+    words = [re.sub(r"(?<=\S)—$", " —", it["w"]) for it in items]
     ws = [f.getlength(w) for w in words]
     lines, cur, cw = [], [], 0
     for i, w in enumerate(ws):
@@ -315,6 +368,21 @@ def ornament_layer():
     return cv2.GaussianBlur(lay, (0, 0), 0.6)
 
 
+def big_text(lines, px=(330, 92), col=(242, 183, 58), outline=False):
+    """Алып жарқыраған жазу: бірінші жол үлкен, екіншісі кіші."""
+    f1, f2 = font(px[0], 900), font(px[1], 800)
+    w = int(max(f1.getlength(lines[0]), f2.getlength(lines[1]) if len(lines) > 1 else 0)) + 160
+    h = int(px[0] * 1.15 + (px[1] * 1.3 if len(lines) > 1 else 0)) + 120
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((w / 2, 60 + px[0] * 0.55), lines[0], font=f1, fill=col + (255,), anchor="mm")
+    if len(lines) > 1:
+        d.text((w / 2, 60 + px[0] * 1.1 + px[1] * 0.5), lines[1], font=f2, fill=(255, 255, 255, 255), anchor="mm")
+    gl = Image.new("RGBA", im.size, col + (0,))
+    gl.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * 0.6)))
+    return Image.alpha_composite(gl, im)
+
+
 # ---------------------------------------------------------------- фон
 BGS = {
     "navy": ((10, 22, 52), (2, 6, 18), (60, 110, 200)),
@@ -357,7 +425,7 @@ class Renderer:
         self.stars = rng.random((140, 3))
         self.grain = np.repeat(np.repeat((rng.standard_normal((H // 2, W // 2)) * 4).astype(np.float32), 2, 0), 2, 1)[:, :, None]
         self.icon_final = {}
-        self.wm = to_rgba(mono_label(plan["watermark"], 22, (255, 255, 255), 0.05, 120)) if plan.get("watermark") else None
+        self.wm = to_rgba(mono_label(plan["watermark"], plan.get("wm_px", 22), (255, 255, 255), 0.05, 120 if not plan.get("wm_px") else 190)) if plan.get("watermark") else None
         self._bgcache = {}
 
     # ---- фон
@@ -510,9 +578,47 @@ class Renderer:
                 its = ch["items"]
                 shown = max(1, sum(1 for w in its if w["s"] <= t + 0.03))
                 hl = {k for k, w in enumerate(its) if w["_i"] in s["hl"]}
-                im = self.cached(s, ("sub", ci, shown), lambda: text_block(its, shown, 60, 860, hl))
+                im = self.cached(s, ("sub", ci, shown), lambda: text_block(its, shown, 60, self.plan.get("sub_w", 860), hl))
                 k2 = M.ease((t - ch["s"] + 0.05) / 0.15)
-                self.blend(fr, im, (W - im[1].shape[1]) / 2, cy - im[1].shape[0] / 2 + (1 - k2) * 12, al)
+                self.blend(fr, im, (W - im[1].shape[1]) / 2 + self.plan.get("sub_x", 0), cy - im[1].shape[0] / 2 + (1 - k2) * 12, al)
+
+    def wtime(self, s, stem, default):
+        for w in s["items"]:
+            if stem and norm(w["w"]).startswith(norm(stem)):
+                return w["s"]
+        return default
+
+    def note(self, fr, s, t, cy, al):
+        sc = s["sc"]
+        if sc.get("note"):
+            t0 = self.wtime(s, sc.get("note_at"), s["tl"]["s"] + 0.8)
+            k = M.ease((t - t0) / 0.3)
+            im = self.cached(s, "note", lambda: text_block([{"w": w} for w in sc["note"].split()], 99, 44, 860, weight=600))
+            self.blend(fr, im, (W - im[1].shape[1]) / 2, cy + (1 - k) * 16, al * k)
+
+    def calendar(self, fr, s, cal, t, cy, al, t0=None, t1=None):
+        """Ай торы; gone аралығындағы күндер t0..t1 арасында қызарып, көтеріліп өшеді. t0=None — бәрі орнында."""
+        cw, ch = 116, 100
+        ttl = self.cached(s, "calt", lambda: text_block([{"w": cal["title"]}], 9, 54, 800))
+        rows = math.ceil((cal["days"] + cal["first"]) / 7)
+        x0, y0 = W / 2 - 3 * cw, cy - (rows - 1) * ch / 2
+        self.blend(fr, ttl, (W - ttl[1].shape[1]) / 2, y0 - 175, al)
+        L, T, R, B = int(x0 - 80), int(y0 - 72), int(x0 + 6 * cw + 80), int(y0 + (rows - 1) * ch + 72)
+        cv2.rectangle(fr, (L, T), (R, B), tuple(int(v * 0.55 * al) for v in GOLD_BGR), 3, cv2.LINE_AA)
+        g0, g1 = cal["gone"]
+        for n in range(1, cal["days"] + 1):
+            c = n + cal["first"] - 1
+            x, y, a, red = x0 + c % 7 * cw, y0 + c // 7 * ch, 1.0, False
+            if g0 <= n <= g1 and t0 is not None:
+                q = (t - (t0 + (t1 - t0) * (n - g0) / max(1, g1 - g0))) / 0.55
+                if q > 0:
+                    red, a = True, 1 - M.ease(q)
+                    y -= 46 * M.clamp(q, 0, 1)
+                    self.ring(fr, x, y, 56, q * 0.55, RED_BGR, 0.55)
+            key = "d%d%s" % (n, "r" if red else "")
+            im = self.cached(s, key, lambda: big_text([str(n)], (56, 10), (255, 90, 80) if red else
+                                                       ((242, 183, 58) if n in (g0 - 1, g1 + 1) else (225, 228, 238))))
+            self.blend(fr, im, x - im[1].shape[1] / 2, y - im[1].shape[0] / 2, al * a)
 
     # ---- кадр
     def frame(self, t):
@@ -540,7 +646,7 @@ class Renderer:
             im = self.cached(s, "chips", lambda: chips_img(self.chips, ci))
             self.blend(fr, im, M.SAFE_L - 4, 236, 1.0)
         if self.wm:
-            self.blend(fr, self.wm, 60, 1530, 1.0)
+            self.blend(fr, self.wm, 60, self.plan.get("wm_y", 1530), 1.0)
         kind = s["kind"]
         if kind == "hook":
             shown = max(1, sum(1 for w in s["items"] if w["s"] <= t + 0.03))
@@ -558,10 +664,24 @@ class Renderer:
             self.ring(fr, W / 2, top + 330, 260, t - s["kw_t"] - 0.15, RED_BGR, 0.8)
         elif kind == "say":
             if sc.get("label"):
-                lb = self.cached(s, "label", lambda: mono_label(sc["label"], 30))
-                self.blend(fr, lb, (W - lb[1].shape[1]) / 2, 430 + dy, al)
+                lb = self.cached(s, "label", lambda: mono_label(sc["label"], self.plan.get("label_px", 30)))
+                self.blend(fr, lb, (W - lb[1].shape[1]) / 2, 475 - lb[1].shape[0] + dy, al)
                 cv2.line(fr, (int(W / 2 - 60), 485 + int(dy)), (int(W / 2 + 60), 485 + int(dy)),
                          tuple(int(v * 0.6 * al) for v in GOLD_BGR), 2, cv2.LINE_AA)
+            if sc.get("big"):
+                q = M.clamp((t - self.wtime(s, sc.get("big_at"), st) + 0.05) / 0.5, 0, 1)
+                pk, since = self.punch(s, t)
+                rgb, a = self.cached(s, "big", lambda: big_text(sc["big"], tuple(sc.get("big_px", (400, 100)))))
+                z = (1.35 - 0.35 * M.ease(q)) * pk
+                sz = (int(a.shape[1] * z), int(a.shape[0] * z))
+                self.blend(fr, (cv2.resize(rgb, sz), cv2.resize(a, sz)[:, :, None]), (W - sz[0]) / 2, 800 - sz[1] / 2 + dy, al * M.ease(q))
+                self.ring(fr, W / 2, 800, 400, since)
+                if sc.get("echo"):
+                    for j in range(3):
+                        self.ring(fr, W / 2, 800, 470, (t - st + j * 0.6) % 1.8, GOLD_BGR, 1.8)
+                self.note(fr, s, t, 1080, al)
+                self.subtitles(fr, s, t, 1270, al)
+                return self.fx(fr, t)
             lay = self.icon(sc["icon"], 560, st + 0.05, t, 1.3)
             breathe = 0.85 + 0.15 * math.sin((t - st) * 2.4) if t - st > 1.3 else 1.0
             pk, since = self.punch(s, t)
@@ -579,6 +699,7 @@ class Renderer:
                         px = 540 - 280 + (x * 0.92 + 0.04) * 560
                         py = 800 - 280 + (y * 0.92 + 0.04) * 560 + dy
                         cv2.circle(fr, (int(px), int(py)), 6, (200, 240, 255), -1, cv2.LINE_AA)
+            self.note(fr, s, t, 1100, al)
             self.subtitles(fr, s, t, 1270, al)
         elif kind in ("features", "places"):
             its = sc["items"]
@@ -588,28 +709,65 @@ class Renderer:
             else:
                 size = 270
                 pos = [(215, 760), (540, 760), (865, 760)]
+                if len(its) == 2:
+                    size, pos = 360, [(300, 760), (780, 760)]
+            lpx = 34 if len(its) == 2 else 24
             for it, (x, y) in zip(its, pos):
                 on = t >= it["_t"] - 0.1
                 y2 = y + dy
                 if not on:
                     self.add(fr, self.icon(it["icon"], size, 0, 0, dim=True), x, y2, al)
-                    lab = self.cached(s, ("lab0", it["label"]), lambda it=it: mono_label(it["label"], 24, (255, 255, 255), 0.1, 80))
+                    lab = self.cached(s, ("lab0", it["label"]), lambda it=it: mono_label(it["label"].replace("|", " "), lpx, (255, 255, 255), 0.1, 80))
                 else:
                     pop = M.ease((t - it["_t"] + 0.1) / 0.3)
                     bnc = 1 + 0.16 * math.exp(-(t - it["_t"]) * 6) * math.cos((t - it["_t"]) * 14) if t > it["_t"] else 1.0
                     fl = 6 * math.sin(t * 2.4 + x * 0.01)
                     self.add_scaled(fr, self.icon(it["icon"], size, it["_t"] - 0.1, t, 0.6), x, y2 - (1 - pop) * 20 + fl, al, bnc)
                     self.ring(fr, x, y2, size * 0.75, t - it["_t"])
-                    lab = self.cached(s, ("lab1", it["label"]), lambda it=it: mono_label(it["label"], 24, (242, 183, 58), 0.1))
+                    lab = self.cached(s, ("lab1", it["label"]), lambda it=it: mono_label(it["label"].replace("|", " "), lpx, (242, 183, 58), 0.1))
                 lw_ = lab[1].shape[1]
-                if lw_ > size + 10 and " " in it["label"]:  # ұзын жазу — екі жол
-                    a, b = it["label"].rsplit(" ", 1)
+                if "|" in it["label"] or (lw_ > size + 10 and " " in it["label"]):  # ұзын жазу — екі жол
+                    a, b = it["label"].split("|") if "|" in it["label"] else it["label"].rsplit(" ", 1)
                     for j, part in enumerate((a, b)):
                         l2 = self.cached(s, ("lab", on, part), lambda part=part, on=on: mono_label(
-                            part, 24, (242, 183, 58) if on else (255, 255, 255), 0.1, 255 if on else 80))
-                        self.blend(fr, l2, x - l2[1].shape[1] / 2, y2 + size / 2 + 8 + j * 36, al)
+                            part, lpx, (242, 183, 58) if on else (255, 255, 255), 0.1, 255 if on else 80))
+                        self.blend(fr, l2, x - l2[1].shape[1] / 2, y2 + size / 2 + 8 + j * int(lpx * 1.5), al)
                 else:
                     self.blend(fr, lab, x - lw_ / 2, y2 + size / 2 + 8, al)
+            self.subtitles(fr, s, t, 1270, al)
+        elif kind == "calendar":
+            cal = sc["cal"]
+            t0 = self.wtime(s, cal["at"], st) if cal.get("at") else None
+            self.calendar(fr, s, cal, t, 790 + dy, al, t0, self.wtime(s, cal.get("till"), en - 0.5) + 0.2 if t0 else None)
+            self.subtitles(fr, s, t, 1270, al)
+        elif kind == "jump":
+            tb = self.wtime(s, sc.get("b_at"), st + 1.0)
+            ta = self.wtime(s, sc.get("a_at"), st)
+            for tag, t0, x in (("a", ta, 285), ("b", tb, 795)):
+                q = M.clamp((t - t0 + 0.05) / 0.4, 0, 1)
+                if q <= 0:
+                    continue
+                e = M.ease(q)
+                y = 760 + dy + (1 - e) * 50 + 7 * math.sin(t * 2 + x)
+                c = tuple(int(v * 0.8 * al * e) for v in GOLD_BGR)
+                lay = np.zeros((420, 420, 3), np.uint8)
+                q4 = np.round(_rrect(0.05, 0.05, 0.95, 0.95, 0.08) * 420 * 4).astype(np.int32)
+                cv2.polylines(lay, [q4], False, c, 5, cv2.LINE_AA, shift=2)
+                self.add(fr, cv2.add(lay, cv2.GaussianBlur(lay, (0, 0), 10)), x, y)
+                im = self.cached(s, tag, lambda tag=tag: big_text(sc[tag], (200, 62)))
+                self.blend(fr, im, x - im[1].shape[1] / 2, y - im[1].shape[0] / 2, al * e)
+                self.ring(fr, x, y, 250, t - t0)
+            k = M.ease((t - tb - 0.25) / 0.5)
+            if k > 0:
+                y = int(1030 + dy)
+                c = tuple(int(v * al) for v in RED_BGR)
+                x = 285
+                while x < 285 + 510 * k:
+                    cv2.line(fr, (int(x), y), (int(min(x + 22, 285 + 510 * k)), y), c, 5, cv2.LINE_AA)
+                    x += 40
+                if sc.get("gap"):
+                    im = self.cached(s, "gap", lambda: text_block([{"w": sc["gap"]}], 9, 48, 600))
+                    self.blend(fr, im, (W - im[1].shape[1]) / 2, y + 14, al * M.ease((t - tb - 0.6) / 0.3))
             self.subtitles(fr, s, t, 1270, al)
         elif kind == "cta":
             card = sc.get("card") or sc["text"]
@@ -634,6 +792,8 @@ class Renderer:
             if t - st > 1.0:
                 self.ring(fr, W / 2, by, 300, (t - st - 1.0) % 1.3, GOLD_BGR, 1.1)
             self.blend(fr, (rgb2, a2), (W - sz[0]) / 2, by - sz[1] / 2, al * pk)
+            if sc.get("arrow") is False:
+                return self.fx(fr, t)
             bounce = abs(math.sin((t - st) * 4.0)) * 20
             ar = draw_icon([(p, "g", 1.0) for p in _arrow(0.5, 0.1, 0.5, 0.9, 0.3)], 120, 1.0, lw=9)
             self.add(fr, ar, W / 2, by + 150 + bounce, al * pk)
@@ -656,6 +816,65 @@ class Renderer:
                     mt = np.float32([[1, 0, e * math.sin(d * 75)], [0, 1, e * 0.6 * math.cos(d * 60)]])
                     fr = cv2.warpAffine(fr, mt, (W, H), borderMode=cv2.BORDER_REFLECT)
         return fr
+
+
+def render_cover(plan, out):
+    """Алтын обложка: plan.cover = {"lines": ["ӨШІРІЛГЕН", "10 КҮН"], "cal": {...}} — өшкен күндер қызыл сызықпен."""
+    c = plan["cover"]
+    r = Renderer(plan, {"dur": 1, "scenes": [{"s": 0, "e": 1, "speech_e": 1, "words": []}] * len(plan["scenes"])})
+    fr = r.background(0.5)
+    px = 150
+    while font(px, 900).getlength(c["lines"][0]) > 900:
+        px -= 4
+    a = to_rgba(big_text([c["lines"][0]], (px, 10), (255, 255, 255)))
+    b = to_rgba(big_text([c["lines"][1]], (230, 10)))
+    r.blend(fr, a, (W - a[1].shape[1]) / 2, 330)
+    r.blend(fr, b, (W - b[1].shape[1]) / 2, 470)
+    s = r.scenes[0]
+    cal = c["cal"]
+    r.calendar(fr, s, cal, 0, 1190, 1.0)
+    rows = math.ceil((cal["days"] + cal["first"]) / 7)
+    for n in range(cal["gone"][0], cal["gone"][1] + 1):
+        k = n + cal["first"] - 1
+        x, y = W / 2 - 3 * 116 + k % 7 * 116, 1190 - (rows - 1) * 50 + k // 7 * 100
+        cv2.line(fr, (int(x - 40), int(y + 30)), (int(x + 40), int(y - 30)), RED_BGR, 9, cv2.LINE_AA)
+    cv2.imwrite(out, fr, [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return out
+
+
+def make_mystic(dur, path):
+    """Жұмбақ фон: төмен дрон, баяу минор үндер, алыс қоңырау және өте жай сағат сыртылы."""
+    sr = 48000
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    out = np.zeros(n, np.float32)
+    for f, a in ((55, 0.5), (55.3, 0.5), (110.2, 0.22), (164.8, 0.10)):
+        out += (a * np.sin(2 * np.pi * f * t) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.07 * t + f))).astype(np.float32)
+    seg = 8.0
+    for k in range(int(dur / seg) + 1):  # Am – F – Dm – E
+        ch = [(220, 261.63, 329.63), (174.61, 220, 261.63), (146.83, 220, 293.66), (164.81, 207.65, 246.94)][k % 4]
+        i0, i1 = int(k * seg * sr), min(n, int((k * seg + seg + 3) * sr))
+        if i0 >= n:
+            break
+        u = t[i0:i1] - k * seg
+        env = np.clip(u / 3, 0, 1) * np.clip((seg + 3 - u) / 3, 0, 1)
+        out[i0:i1] += (sum(np.sin(2 * np.pi * (f + d) * u) for f in ch for d in (-0.4, 0.4)) * env * 0.13).astype(np.float32)
+        b = t[i0:min(n, i0 + 5 * sr)] - k * seg
+        out[i0:i0 + len(b)] += (sum(q * np.sin(2 * np.pi * ch[2] * 2 * m * b) for m, q in ((1, .16), (2.01, .07), (2.76, .05)))
+                                * np.exp(-b * 1.1) * np.clip(b / 0.01, 0, 1)).astype(np.float32)
+    rng = np.random.default_rng(3)
+    for j, b in enumerate(np.arange(0.5, dur - 0.1, 1.0)):
+        i, L = int(b * sr), int(0.05 * sr)
+        L = min(L, n - i)
+        x = np.arange(L) / sr
+        out[i:i + L] += ((np.sin(2 * np.pi * (2100 if j % 2 else 1700) * x) + 0.4 * rng.standard_normal(L)) * np.exp(-x * 130) * 0.22).astype(np.float32)
+    out *= np.clip((dur - t) / 2.5, 0, 1) * np.clip(t / 1.0, 0, 1)
+    out = out / (np.abs(out).max() + 1e-6) * 0.35
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
 # ---------------------------------------------------------------- фон музыкасы (жұмсақ pad)
