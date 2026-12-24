@@ -147,6 +147,46 @@ def voice_from_file(plan, wd, vc):
         print("  %5.1f–%5.1f  [%s] %s" % (tl["s"], tl["e"], sc.get("kind", "say"), strip_stars(sc["text"])[:60]))
 
 
+def voice_from_file_timed(plan, wd, vc):
+    """Дайын дауыс + қолмен нақтыланған уақыт. Сахнада "timed": "[0.8]Сөз сөз [1.9]сөз" (секунд — бастапқы файл бойынша),
+    "end": сөйлемнің соңы. Белгісіз сөздер әріп санына қарай аралыққа бөлінеді. "timed" жоқ сахна — дауыссыз ("hold" сек)."""
+    trim, tail = float(vc.get("trim", 0)), 0.0
+    scenes, t = [], 0.0
+    for i, sc in enumerate(plan["scenes"]):
+        if not sc.get("timed"):
+            hold = float(sc.get("hold", 2.6))
+            scenes.append({"i": i, "s": round(t + 0.2, 3), "e": round(t + 0.2 + hold, 3),
+                           "speech_e": round(t + 0.2 + hold, 3), "words": []})
+            t += 0.2 + hold
+            tail += 0.2 + hold
+            continue
+        toks = [re.match(r"(?:\[([\d.]+)\])?(.+)", x).groups() for x in sc["timed"].split()]
+        tmpf = os.path.join(wd, "t.txt")
+        open(tmpf, "w", encoding="utf-8").write(" ".join(x[1] for x in toks))
+        ws = M.read_text(tmpf)
+        open(tmpf, "w", encoding="utf-8").write(sc["text"])
+        if [w["w"] for w in ws] != [w["w"] for w in M.read_text(tmpf)]:
+            M.die("%d-сахна: timed пен text сәйкес емес" % i)
+        toks = [x for x in toks if re.search(r"\w", x[1])]
+        anch = [(k, float(x[0]) - trim) for k, x in enumerate(toks) if x[0]] + [(len(ws), float(sc["end"]) - trim)]
+        for (k0, t0), (k1, t1) in zip(anch, anch[1:]):
+            tot, c = sum(len(ws[k]["w"]) for k in range(k0, k1)), 0
+            for k in range(k0, k1):
+                ws[k]["s"] = round(t0 + (t1 - t0) * c / tot, 3)
+                c += len(ws[k]["w"])
+                ws[k]["e"] = round(t0 + (t1 - t0) * c / tot, 3)
+        t = ws[-1]["e"]
+        scenes.append({"i": i, "s": max(0.0, round(ws[0]["s"] - 0.05, 3)), "speech_e": t, "words": ws})
+    for a, b in zip(scenes, scenes[1:]):
+        a["e"] = b["s"]
+    scenes[-1].setdefault("e", round(t + 0.4, 3))
+    out = os.path.join(wd, "voice.wav")
+    M.run(["ffmpeg", "-v", "error", "-y", "-ss", str(trim), "-i", vc["file"], "-af", "apad=pad_dur=%.2f" % (tail + 2),
+           "-ac", "1", "-ar", "48000", out])
+    M.jsave(os.path.join(wd, "timeline.json"), {"dur": round(scenes[-1]["e"], 3), "scenes": scenes})
+    print("дауыс дайын (нақты уақытпен): %.1f сек, %d сахна" % (scenes[-1]["e"], len(scenes)))
+
+
 def voice_from_file_sent(plan, wd, vc):
     """Пайдаланушының дайын дауысы (mp3/wav): Whisper арқылы сөздерді сахналарға бөлеміз."""
     src = vc["file"]
@@ -210,6 +250,8 @@ def cmd_voice(a):
             return voice_from_file_tech(plan, wd, vc)
         if "src" in vc and "file" not in vc:
             vc = dict(vc, file=vc["src"])
+        if any(x.get("timed") for x in plan["scenes"]):
+            return voice_from_file_timed(plan, wd, vc)
         if plan.get("look") == "altyn" or vc.get("split") == "sentences":
             return voice_from_file_sent(plan, wd, vc)
         return voice_from_file(plan, wd, vc)
@@ -725,13 +767,16 @@ def cmd_raskadrovka(a):
     r = make_renderer(plan, tl)
     frames, labels = [], []
     for sc, t in zip(plan["scenes"], tl["scenes"]):
-        for tt in (t["s"] + (t["speech_e"] - t["s"]) * 0.8,):
+        for tt in ((t["speech_e"] - 0.3 if sc.get("timed") else t["s"] + (t["speech_e"] - t["s"]) * 0.8),):
             fr = r.frame(tt)
             M.guides(fr)
             frames.append(fr)
             labels.append("%.1f с · %s" % (tt, sc.get("kind", "say")))
-    p = M.sheet(frames[:12], labels[:12], os.path.join(M.DIRS["sketch"], name + "_раскадровка.jpg"))
-    print("раскадровка: " + p)
+    half = 12 if len(frames) <= 12 else (len(frames) + 1) // 2
+    for n, i in enumerate(range(0, len(frames), half)):  # 12-ден көп сахна — екі параққа
+        suf = "" if len(frames) <= 12 else "_%d" % (n + 1)
+        p = M.sheet(frames[i:i + half], labels[i:i + half], os.path.join(M.DIRS["sketch"], name + "_раскадровка%s.jpg" % suf))
+        print("раскадровка: " + p)
     print("сары сызық = қауіпсіз рамка, қызыл = Instagram батырмалары (видеода көрінбейді)")
 
 
@@ -790,6 +835,10 @@ def cmd_render(a):
 
 def cmd_oblozhka(a):
     plan, name, wd, tl = load_all(a.plan)
+    if plan.get("theme", {}).get("style") == "kollazh":
+        import kollazh
+        print("обложка: " + kollazh.render_cover(plan, os.path.join("Дайын", name + "_обложка.jpg")))
+        return
     import tech
     os.makedirs(M.DIRS["out"] if "out" in M.DIRS else "Дайын", exist_ok=True)
     out = os.path.join("Дайын", name + "_обложка.jpg")

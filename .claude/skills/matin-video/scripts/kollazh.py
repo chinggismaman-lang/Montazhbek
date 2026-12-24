@@ -12,7 +12,10 @@ art түрлері:
   {"type": "fork", "a": "ЖОБА", "b": "СІЗДІКІ"}       — папка көшірмесі
   {"type": "stamp", "icon": "code", "t": "КОД", "stamp": "КЕРЕК ЕМЕС"}
   {"type": "button", "t": "Подробнее"}                — батырма + көрсеткі
-icon: code, chat, clapper, folder, robot, browser, app, phone, star
+icon: code, chat, clapper, folder, robot, browser, app, phone, star,
+      temple, swords, crown, hourglass, sun, snow, leaf, laurel, "cal:12" (күнтізбе парағы), "num:+90" (үлкен сан)
+"strike": "сөз" — сол сөзде карточка қызыл сызықпен сызылады. "note_y" — жазбаның биіктігі.
+theme.slide — парақ ауысу уақыты (сек, әдепкі 0.45); plan.watermark — жоғарыдағы шағын аты.
 "at": сол сөз айтылғанда карточка шығады (сөздің басы жеткілікті).
 """
 import math, os, random
@@ -251,7 +254,97 @@ def ransom_letters(text, px=120, seed=3, maxw=860):
 
 
 # ---------------------------------------------------------------- иконкалар
+def icon2(name, s):
+    """Тарих/уақыт тақырыбының иконкалары (4 есе үлкен салып, кішірейтеміз)."""
+    q = 600
+    img = Image.new("RGBA", (q, q), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    dark, gold, cream = (40, 37, 34), (206, 156, 62), (247, 243, 233)
+    if name.startswith("cal:"):
+        d.rounded_rectangle([50, 70, 550, 570], 36, fill=cream, outline=dark, width=14)
+        d.rounded_rectangle([50, 70, 550, 200], 36, fill=RED)
+        d.rectangle([50, 160, 550, 205], fill=RED)
+        for x in (170, 430):
+            d.rounded_rectangle([x - 18, 25, x + 18, 125], 16, fill=dark)
+        d.text((300, 385), name[4:], font=oswald(300), fill=INK, anchor="mm")
+    elif name.startswith("num:"):
+        px = 420
+        while oswald(px).getlength(name[4:]) > 590:
+            px -= 10
+        d.text((300, 310), name[4:], font=oswald(px), fill=RED, anchor="mm")
+    elif name == "temple":
+        d.polygon([(300, 50), (570, 210), (30, 210)], fill=BROWN)
+        d.rectangle([40, 215, 560, 255], fill=dark)
+        for x in (75, 195, 315, 435):
+            d.rectangle([x, 262, x + 88, 480], fill=(228, 216, 190), outline=dark, width=6)
+            for g in (28, 56):
+                d.line([(x + g, 270), (x + g, 472)], fill=(170, 154, 124), width=6)
+        d.rectangle([40, 485, 560, 520], fill=dark)
+        d.rectangle([15, 524, 585, 565], fill=BROWN)
+    elif name == "swords":
+        one = Image.new("RGBA", (q, q), (0, 0, 0, 0))
+        o = ImageDraw.Draw(one)
+        o.polygon([(300, 10), (332, 60), (332, 400), (268, 400), (268, 60)], fill=(176, 182, 186), outline=dark, width=6)
+        o.line([(300, 50), (300, 395)], fill=(110, 116, 120), width=8)
+        o.rounded_rectangle([200, 400, 400, 436], 14, fill=gold)
+        o.rectangle([276, 436, 324, 540], fill=(110, 66, 40))
+        o.ellipse([262, 530, 338, 596], fill=gold)
+        img.alpha_composite(one.rotate(42, resample=Image.BICUBIC))
+        img.alpha_composite(one.rotate(-42, resample=Image.BICUBIC))
+    elif name == "crown":
+        d.polygon([(60, 190), (185, 330), (300, 110), (415, 330), (540, 190), (500, 480), (100, 480)], fill=gold)
+        d.rectangle([100, 470, 500, 530], fill=(160, 112, 36))
+        for x, y in ((60, 180), (300, 100), (540, 180)):
+            d.ellipse([x - 32, y - 32, x + 32, y + 32], fill=RED)
+    elif name == "hourglass":
+        d.polygon([(130, 90), (470, 90), (320, 300), (470, 510), (130, 510), (280, 300)], fill=(214, 228, 232), outline=dark, width=10)
+        d.polygon([(195, 180), (405, 180), (300, 325)], fill=gold)
+        d.polygon([(165, 500), (435, 500), (300, 385)], fill=gold)
+        d.line([(300, 310), (300, 420)], fill=gold, width=10)
+        for y in (45, 505):
+            d.rounded_rectangle([90, y, 510, y + 50], 16, fill=BROWN)
+    elif name in ("sun", "snow"):
+        for i in range(8 if name == "sun" else 6):
+            a = i * 2 * math.pi / (8 if name == "sun" else 6)
+            c, n = math.cos(a), math.sin(a)
+            if name == "sun":
+                d.line([(300 + 185 * c, 300 + 185 * n), (300 + 275 * c, 300 + 275 * n)], fill=ORANGE, width=36)
+            else:
+                blue = (70, 120, 160)
+                d.line([(300, 300), (300 + 260 * c, 300 + 260 * n)], fill=blue, width=28)
+                for r in (130, 200):
+                    for da in (-0.75, 0.75):
+                        d.line([(300 + r * c, 300 + r * n), (300 + r * c + 75 * math.cos(a + da), 300 + r * n + 75 * math.sin(a + da))],
+                               fill=blue, width=22)
+        if name == "sun":
+            d.ellipse([155, 155, 445, 445], fill=(232, 176, 60))
+    elif name == "leaf":
+        up = [(300 + 175 * math.sin(math.pi * i / 30), 40 + i * 14) for i in range(31)]
+        dn = [(300 - 175 * math.sin(math.pi * i / 30), 40 + i * 14) for i in range(30, -1, -1)]
+        d.polygon(up + dn, fill=(96, 140, 78))
+        d.line([(300, 80), (300, 575)], fill=(56, 88, 46), width=16)
+        for y in (190, 270, 350):
+            d.line([(300, y + 50), (400, y - 20)], fill=(56, 88, 46), width=10)
+            d.line([(300, y + 50), (200, y - 20)], fill=(56, 88, 46), width=10)
+    elif name == "laurel":
+        for sg in (-1, 1):
+            for i in range(8):
+                a = math.radians(75 - i * 20)
+                cx, cy = 300 + sg * 205 * math.cos(a), 300 + 205 * math.sin(a)
+                lf = Image.new("RGBA", (150, 150), (0, 0, 0, 0))
+                ImageDraw.Draw(lf).ellipse([8, 48, 142, 102], fill=gold, outline=(140, 98, 30), width=6)
+                lf = lf.rotate(sg * (math.degrees(a) - 55) + (0 if sg > 0 else 180), resample=Image.BICUBIC)
+                img.alpha_composite(lf, (int(cx - 75), int(cy - 75)))
+        d.text((300, 300), "SPQR", font=font("PTSerifBold", 104), fill=RED, anchor="mm")
+    else:
+        return None
+    return img.resize((s, s), Image.LANCZOS)
+
+
 def icon(name, s=150):
+    im2 = icon2(name, s)
+    if im2 is not None:
+        return im2
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     k = s / 150.0
@@ -366,6 +459,15 @@ def stamp(text, seed=9):
     holes = rng.random(a.shape[:2]) < 0.03
     a[holes, 3] = (a[holes, 3] * 0.3).astype(np.uint8)
     return rotate(Image.fromarray(a), -11)
+
+
+def arrow_right(s=110):
+    pp, pad = paper(s, s, (24, 22, 20), 77, amp=2, grain=3)
+    d = ImageDraw.Draw(pp)
+    c = pad + s // 2
+    d.line([(c - 32, c), (c + 20, c)], fill=(246, 243, 236, 255), width=15)
+    d.polygon([(c + 6, c - 30), (c + 40, c), (c + 6, c + 30)], fill=(246, 243, 236, 255))
+    return pp
 
 
 def arrow_down(s=260):
@@ -524,7 +626,7 @@ class KollazhRenderer:
             t0 = self.word_time(k, tn, st + 0.8) if tn else st + 0.8
             p = back((t - t0) / 0.35)
             if p > 0:
-                self.blend(fr, nt, W / 2 + 30, Y + 990 + oy, M.clamp(p * 3, 0, 1), 1.2 - 0.2 * p)
+                self.blend(fr, nt, W / 2 + 30 + self.plan["theme"].get("sub_x", 0), Y + sc.get("note_y", 990) + oy, M.clamp(p * 3, 0, 1), 1.2 - 0.2 * p)
         # субтитр
         if subs:
             chs = self.chunks[k]
@@ -534,7 +636,7 @@ class KollazhRenderer:
                     shown = max(1, sum(1 for w in ch["items"] if w["s"] <= t + 0.04))
                     im = self.C(("sub", k, ci, shown), lambda ch=ch, shown=shown: subtitle(ch["items"], shown))
                     p = ease((t - ch["s"] + 0.05) / 0.14)
-                    self.blend(fr, im, W / 2, Y + SH - 150 + (1 - p) * 20 + oy, p)
+                    self.blend(fr, im, W / 2 + self.plan["theme"].get("sub_x", 0), Y + SH - 150 + (1 - p) * 20 + oy, p)
 
     def draw_art(self, fr, k, art, t, st, en, oy):
         X, Y, SW, SH = SHEET
@@ -564,6 +666,8 @@ class KollazhRenderer:
             elif n == 2:
                 cw, ch = 320, 320
                 pos = [(-200, -60 if typ == "link" else 0), (200, -60 if typ == "link" else 0)]
+                if art.get("big"):
+                    cw, ch, pos = 385, 400, [(-218, 0), (218, 0)]
             else:
                 cw, ch = 440, 440
                 pos = [(0, 0)]
@@ -577,11 +681,19 @@ class KollazhRenderer:
                 if p > 0:
                     self.blend(fr, c, W / 2 + pos[i][0], cy + pos[i][1] + (1 - p) * 40, M.clamp(p * 3, 0, 1),
                                0.8 + 0.2 * p)
+                if it.get("strike"):
+                    q = ease((t - self.word_time(k, it["strike"], 1e9)) / 0.18)
+                    if q > 0:
+                        import cv2
+                        a = (int(W / 2 + pos[i][0] - cw * 0.44), int(cy + pos[i][1] + ch * 0.22))
+                        b = (int(a[0] + cw * 0.88 * q), int(a[1] - ch * 0.5 * q))
+                        cv2.line(fr, a, b, RED[::-1], 16, cv2.LINE_AA)
             if art.get("join") and n >= 2 and typ == "cards":
                 for i in range(n - 1):
                     jx = W / 2 + (pos[i][0] + pos[i + 1][0]) / 2
                     jy = cy + (pos[i][1] + pos[i + 1][1]) / 2
-                    j = self.C(("join", k), lambda: ransom_letters(art["join"], 90, 90 + k)[0][0][0])
+                    j = self.C(("join", k), lambda: arrow_right() if art["join"] == "→" else
+                               ransom_letters(art["join"], 90, 90 + k)[0][0][0])
                     pj = back((t - times[i + 1] + 0.15) / 0.3)
                     if pj > 0:
                         self.blend(fr, j, jx, jy, M.clamp(pj * 3, 0, 1), 0.6 + 0.4 * pj)
@@ -611,12 +723,14 @@ class KollazhRenderer:
             q = (t - t1) / 0.22
             if q > 0:
                 s = self.C(("stp", k), lambda: stamp(art.get("stamp", "КЕРЕК ЕМЕС")))
-                self.blend(fr, s, W / 2 + 10, cy + 170, M.clamp(q * 2, 0, 1), 1 + 0.8 * (1 - ease(q)))
+                self.blend(fr, s, W / 2 + 10, cy + art.get("stamp_y", 170), M.clamp(q * 2, 0, 1), 1 + 0.8 * (1 - ease(q)))
         elif typ == "button":
             p = back((t - st - 0.3) / 0.4)
             b = self.C(("btn", k), lambda: self.button(art.get("t", "Подробнее")))
             pulse = 1 + 0.04 * math.sin((t - st) * 6) if p >= 1 else 0.7 + 0.3 * p
             self.blend(fr, b, W / 2, cy - 60, M.clamp(p * 3, 0, 1), pulse)
+            if art.get("arrow") is False:
+                return
             a = self.C(("arr", k), lambda: arrow_down())
             pa = ease((t - st - 0.8) / 0.3)
             self.blend(fr, a, W / 2, cy + 230 + abs(math.sin((t - st) * 4)) * 26, pa)
@@ -707,16 +821,42 @@ class KollazhRenderer:
         oy_ = int(80 + 60 * math.cos(t * 0.05))
         fr = self.bg[oy_:oy_ + H, ox:ox + W].copy()
         cur = 0
+        slide = self.plan.get("theme", {}).get("slide")
+        lead = 0.35 if slide is None else slide * 0.8
         for k, (sc, tl) in enumerate(self.scenes):
-            if t >= tl["s"] - 0.35:
+            if t >= tl["s"] - lead:
                 cur = k
         # алдыңғы парақ (соңғы күйінде), сосын жаңасы төменнен шығады
         sc, tl = self.scenes[cur]
-        slide_s = tl["s"] - 0.35
-        p = 1.0 if cur == 0 else ease((t - slide_s) / 0.45)
+        slide_s = tl["s"] - lead
+        p = 1.0 if cur == 0 else ease((t - slide_s) / (slide or 0.45))
         if p < 1 and cur > 0:
             ptl = self.scenes[cur - 1][1]
-            self.draw_scene(fr, cur - 1, ptl["e"], 0, subs=False)
+            self.draw_scene(fr, cur - 1, ptl["e"] if slide is None else t, 0, subs=slide is not None)
         dy = (1 - p) * (H - Y + 40)
-        self.draw_scene(fr, cur, t, dy, subs=p >= 0.95)
+        self.draw_scene(fr, cur, t, dy, subs=p >= (0.95 if slide is None else 0.6))
+        if self.plan.get("watermark"):
+            self.blend(fr, self.C(("wm",), lambda: note(self.plan["watermark"], 3, 40)), W / 2, 196)
         return fr
+
+
+def render_cover(plan, out):
+    """Коллаж обложкасы: plan.cover = {"ransom", "label", "icon"}."""
+    c = plan["cover"]
+    r = KollazhRenderer(plan, {"dur": 1, "scenes": []})
+    fr = r.bg[80:80 + H, 80:80 + W].copy()
+    X, Y, SW, SH = SHEET
+    r.blend(fr, to_arr(paper(SW, SH, PAPERS[0], 100, amp=6)[0]), X + SW / 2, Y + SH / 2)
+    lets, tw, th = ransom_letters(c["ransom"], 150, 34)
+    for im, lx, ly in lets:
+        r.blend(fr, to_arr(im), W / 2 - tw / 2 + lx + im.width / 2 - 45, 440 + ly + im.height / 2 - 50)
+    r.blend(fr, to_arr(rotate(icon(c["icon"], 620), 4)), W / 2, 890)
+    import cv2
+    fr = np.ascontiguousarray(fr)
+    for a, b in (((350, 1105), (745, 845)), ((335, 850), (755, 1090))):  # күнтізбе қызыл сызықпен сызылған
+        cv2.line(fr, a, b, RED[::-1], 34, cv2.LINE_AA)
+    r.blend(fr, to_arr(label(c["label"], 150, None, 41)), W / 2, 1350)
+    if plan.get("watermark"):
+        r.blend(fr, to_arr(note(plan["watermark"], 3, 40)), W / 2, 196)
+    Image.fromarray(fr[:, :, ::-1]).save(out, quality=93)
+    return out
