@@ -575,7 +575,7 @@ class Renderer:
     def subtitles(self, fr, s, t, cy, al):
         for ci, ch in enumerate(s["chunks"]):
             nxt = s["chunks"][ci + 1]["s"] if ci + 1 < len(s["chunks"]) else 1e9
-            if ch["s"] - 0.05 <= t < min(ch["e"] + 0.25, nxt - 0.03):
+            if ch["s"] - 0.05 <= t < min(ch["e"] + 0.25, nxt - 0.05):
                 its = ch["items"]
                 shown = max(1, sum(1 for w in its if w["s"] <= t + 0.03))
                 hl = {k for k, w in enumerate(its) if w["_i"] in s["hl"]}

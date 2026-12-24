@@ -512,7 +512,7 @@ class Renderer:
     def subs(self, fr, s, t):
         for i, ch in enumerate(s["chunks"]):
             nxt = s["chunks"][i + 1]["s"] if i + 1 < len(s["chunks"]) else 1e9
-            if ch["s"] - .05 <= t < min(ch["e"] + .3, nxt - .03):
+            if ch["s"] - .05 <= t < min(ch["e"] + .3, nxt - .05):
                 n = max(1, sum(w["s"] <= t + .03 for w in ch["items"]))
                 im = self.cached(s, ("sub", i, n), lambda: text_block(ch["items"], n, 62, 780))
                 self.center(fr, im, (1315 if im[1].shape[0] < 230 else 1328) + (1 - ease((t - ch["s"] + .05) / .15)) * 12, cx=W / 2 - 40)
