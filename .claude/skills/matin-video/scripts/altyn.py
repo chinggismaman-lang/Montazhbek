@@ -260,7 +260,8 @@ def text_block(items, shown, px, maxw, hl=(), align="center", hide_future=True, 
     if cur:
         lines.append(cur)
     # жолдарды теңестіру: соңғы жолда 1 сөз қалмасын
-    if len(lines) >= 2 and len(lines[-1]) == 1 and len(lines[-2]) >= 3:
+    if (len(lines) >= 2 and len(lines[-1]) == 1 and len(lines[-2]) >= 3
+            and ws[lines[-2][-1]] + sp + ws[lines[-1][0]] <= maxw):  # сыймаса — қалдырамыз
         lines[-1].insert(0, lines[-2].pop())
     lh = int(px * 1.22)
     cwid = maxw + 60
