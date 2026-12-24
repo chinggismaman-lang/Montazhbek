@@ -759,20 +759,40 @@ def cmd_raskadrovka(a):
     print("сары сызық = қауіпсіз рамка, қызыл = Instagram батырмалары (видеода көрінбейді)")
 
 
-def cmd_render(a):
-    plan, name, wd, tl = load_all(a.plan)
+def render_part(plan, tl, i0, i1, path):
     r = make_renderer(plan, tl)
-    tmp = os.path.join(wd, "video_only.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "%dx%d" % (W, H),
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-                            "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
-    total = int(tl["dur"] * FPS)
-    for i in range(total):
+                            "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
+    for i in range(i0, i1):
         enc.stdin.write(r.frame(i / FPS).tobytes())
-        if i and i % (FPS * 10) == 0:
-            print("  %d/%d сек" % (i // FPS, total // FPS), flush=True)
+        if i > i0 and i % (FPS * 10) == 0:
+            print("  %d сек (%d–%d)" % (i // FPS, i0 // FPS, i1 // FPS), flush=True)
     enc.stdin.close()
-    enc.wait()
+    if enc.wait():
+        raise RuntimeError("ffmpeg қатесі: " + path)
+
+
+def cmd_render(a):
+    plan, name, wd, tl = load_all(a.plan)
+    tmp = os.path.join(wd, "video_only.mp4")
+    total = int(tl["dur"] * FPS)
+    if plan.get("theme", {}).get("style") == "kollazh":  # кадр тек уақытқа тәуелді — бөліктерді қатар саламыз
+        import multiprocessing as mp
+        make_renderer(plan, tl)  # фон файлы алдын ала дайын болсын
+        n = max(1, min(4, os.cpu_count() or 1))
+        cut = [total * i // n for i in range(n + 1)]
+        parts = [os.path.join(wd, "part%d.mp4" % i) for i in range(n)]
+        ps = [mp.Process(target=render_part, args=(plan, tl, cut[i], cut[i + 1], parts[i])) for i in range(n)]
+        [p.start() for p in ps]
+        [p.join() for p in ps]
+        if any(p.exitcode for p in ps):
+            M.die("рендер бөлігі орындалмады")
+        lst = os.path.join(wd, "parts.txt")
+        open(lst, "w").write("".join("file '%s'\n" % os.path.basename(p) for p in parts))
+        M.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", lst, "-c", "copy", tmp])
+    else:
+        render_part(plan, tl, 0, total, tmp)
     sfx = os.path.join(wd, "sfx.wav")
     if plan.get("theme", {}).get("look") == "tech":
         import tech
