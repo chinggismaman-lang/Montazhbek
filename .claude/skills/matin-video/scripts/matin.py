@@ -750,6 +750,9 @@ def make_sfx(plan, tl, path):
 
 # ---------------------------------------------------------------- раскадровка / рендер
 def make_renderer(plan, tl):
+    if plan.get("look") == "teatr":
+        import teatr
+        return teatr.Renderer(plan, tl)
     if plan.get("look") == "altyn":
         import altyn
         return altyn.Renderer(plan, tl)
@@ -767,7 +770,7 @@ def cmd_raskadrovka(a):
     r = make_renderer(plan, tl)
     frames, labels = [], []
     for sc, t in zip(plan["scenes"], tl["scenes"]):
-        for tt in ((t["speech_e"] - 0.3 if sc.get("timed") else t["s"] + (t["speech_e"] - t["s"]) * 0.8),):
+        for tt in ((t["speech_e"] + sc.get("shot", -0.3) if sc.get("timed") else t["s"] + (t["speech_e"] - t["s"]) * 0.8),):
             fr = r.frame(tt)
             M.guides(fr)
             frames.append(fr)
@@ -798,6 +801,13 @@ def cmd_render(a):
     if plan.get("theme", {}).get("look") == "tech":
         import tech
         tech.sfx_tech(plan, tl, sfx, bed=not plan.get("music") and plan.get("bed", True))
+    elif plan.get("look") == "teatr":
+        import teatr
+        teatr.make_sfx(plan, tl, sfx)
+        if not plan.get("music"):
+            plan["music"] = os.path.join(wd, "music.wav")
+            plan.setdefault("music_volume", 0.4)
+            teatr.make_music(plan, tl, plan["music"])
     else:
         make_sfx(plan, tl, sfx)
     if plan.get("music") in ("none", False):
@@ -838,6 +848,10 @@ def cmd_oblozhka(a):
     if plan.get("theme", {}).get("style") == "kollazh":
         import kollazh
         print("обложка: " + kollazh.render_cover(plan, os.path.join("Дайын", name + "_обложка.jpg")))
+        return
+    if plan.get("look") == "teatr":
+        import teatr
+        print("обложка: " + teatr.render_cover(plan, tl, os.path.join("Дайын", name + "_обложка.jpg")))
         return
     if plan.get("look") == "altyn" and plan.get("cover"):
         import altyn
