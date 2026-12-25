@@ -66,7 +66,7 @@ function kid(p,girl){ // p pose
  if(girl){g.save();g.translate(0,-134);g.rotate(Math.sin(p.t*4)*.07);for(const a of[-.42,.42,0]){g.save();g.rotate(a);el(0,-34,12,36,'#FFF9EA');el(0,-22,6,17,'#D8B98A');for(let i=0;i<3;i++)line([[-7,-50+i*12],[7,-46+i*12]],'#B08656',3);g.restore()}el(0,0,13,11,K.yel);g.restore()}
  g.restore();
  // arms
- for(const[m,h,ty,an]of[[-1,p.L,p.LT,p.LA],[1,p.R,p.RT,p.RA]]){const s=[m*62,-314],down=h[1]>-330;const[e,w]=limb(s[0],s[1],h[0],h[1]-p.breath*4,88,86,m*(2*sm((-310-h[1])/70)*sm((h[0]*m-35)/35)-1));const c=girl?'#FFF9EA':K.grn,dk=girl?'#E3CFA5':'#125C3A';const mid=[mix(e[0],w[0],.84),mix(e[1],w[1],.84)];line([s,e,mid],dk,45);line([s,e,mid],c,38);line([[mix(e[0],w[0],.74),mix(e[1],w[1],.74)],mid],girl?K.red:K.yel,41);hand(w[0],w[1],ty,m,an,1.18)}
+ for(const[m,h,ty,an]of[[-1,p.L,p.LT,p.LA],[1,p.R,p.RT,p.RA]]){const s=[m*62,-314],down=h[1]>-330;const[e,w]=limb(s[0],s[1],h[0],h[1]-p.breath*4,88,86,m*(2*sm(((window.T>=71.8&&window.T<75.9?-190:-310)-h[1])/70)*sm((h[0]*m-35)/35)-1));const c=girl?'#FFF9EA':K.grn,dk=girl?'#E3CFA5':'#125C3A';const mid=[mix(e[0],w[0],.84),mix(e[1],w[1],.84)];line([s,e,mid],dk,45);line([s,e,mid],c,38);line([[mix(e[0],w[0],.74),mix(e[1],w[1],.74)],mid],girl?K.red:K.yel,41);hand(w[0],w[1],ty,m,an,1.18)}
  g.restore()}
 // ---------- timeline
 const STEP=[[0,0],[18.5,0],[24.2,1],[29.6,2],[30,0],[64.4,0],[64.6,1.7],[71.8,.7],[72,.5],[75.8,.32],[76,0],[100,0]];
