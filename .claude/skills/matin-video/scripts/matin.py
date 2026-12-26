@@ -658,13 +658,20 @@ class Renderer:
 # ---------------------------------------------------------------- дыбыс эффектілері
 def make_sfx(plan, tl, path):
     import numpy as np
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
+    try:
+        from kit import swap
+    except ImportError:
+        swap = lambda kind, synth: (synth, 0)
     sr = 48000
     n = int((tl["dur"] + 1) * sr)
     out = np.zeros(n, np.float32)
     rng = np.random.default_rng(5)
 
-    def add(i, s):
-        i = max(0, int(i))
+    def add(i, s, kind):
+        s, d = swap(kind, s)
+        i = max(0, int(i) + d)
         L = min(len(s), n - i)
         if L > 0:
             out[i:i + L] += s[:L]
@@ -673,13 +680,13 @@ def make_sfx(plan, tl, path):
         L = int(0.09 * sr)
         x = np.arange(L) / sr
         f = 1300 * np.exp(-x * 18) + 500
-        add(t * sr, np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x * 45) * vol)
+        add(t * sr, np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x * 45) * vol, "pop")
 
     def whoosh(t, vol=0.14):
         L = int(0.5 * sr)
         x = np.linspace(0, 1, L)
         s = np.convolve(rng.standard_normal(L), np.ones(30) / 30, "same") * np.exp(-((x - 0.55) ** 2) / 0.04)
-        add((t - 0.3) * sr, s * vol * 3)
+        add((t - 0.3) * sr, s * vol * 3, "whoosh")
     for sc, t in zip(plan["scenes"], tl["scenes"]):
         whoosh(t["s"])
         if sc.get("kind") == "step":
@@ -697,7 +704,7 @@ def make_sfx(plan, tl, path):
             if kw:  # «гүрс» — төмен соққы
                 L = int(0.6 * sr)
                 x = np.arange(L) / sr
-                add(kw[0] * sr, np.sin(2 * np.pi * (45 + 90 * np.exp(-x * 25)) * x) * np.exp(-x * 6) * 0.55)
+                add(kw[0] * sr, np.sin(2 * np.pi * (45 + 90 * np.exp(-x * 25)) * x) * np.exp(-x * 6) * 0.55, "boom")
                 whoosh(kw[0], 0.2)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)

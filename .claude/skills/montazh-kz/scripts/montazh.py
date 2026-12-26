@@ -888,6 +888,12 @@ def cmd_sketch(a):
 # ---------------------------------------------------------------- дыбыс эффектілері
 def make_sfx(edit, dur, path):
     import numpy as np
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
+    try:
+        from kit import swap
+    except ImportError:
+        swap = lambda kind, synth: (synth, 0)
     sr = 48000
     n = int((dur + 1) * sr)
     out = np.zeros(n, np.float32)
@@ -898,8 +904,9 @@ def make_sfx(edit, dur, path):
         x = np.arange(L) / sr
         f = 1300 * np.exp(-x * 18) + 500
         s = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x * 45) * vol
-        i = int(t * sr)
-        out[i:i + L] += s[:max(0, min(L, n - i))]
+        s, d = swap("pop", s)
+        i = max(0, int(t * sr) + d)
+        out[i:i + len(s)] += s[:max(0, min(len(s), n - i))]
 
     def whoosh(t, vol=0.16):
         L = int(0.45 * sr)
@@ -908,8 +915,9 @@ def make_sfx(edit, dur, path):
         k = np.exp(-((x - 0.55) ** 2) / 0.04)
         sm = np.convolve(noise, np.ones(24) / 24, "same")
         s = sm * k * vol * 3
-        i = int(max(0, t - 0.25) * sr)
-        out[i:i + L] += s[:max(0, min(L, n - i))]
+        s, d = swap("whoosh", s)
+        i = max(0, int(max(0, t - 0.25) * sr) + d)
+        out[i:i + len(s)] += s[:max(0, min(len(s), n - i))]
     for ch in edit["chunks"]:
         for it in ch["items"]:
             if it["a"]:

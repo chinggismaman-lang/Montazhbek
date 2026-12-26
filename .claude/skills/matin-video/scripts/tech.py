@@ -613,44 +613,53 @@ class TechRenderer:
 # ---------------------------------------------------------------- дыбыс
 def sfx_tech(plan, tl, path, bed=True):
     import wave
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
+    try:
+        from kit import swap
+    except ImportError:
+        swap = lambda kind, synth: (synth, 0)
     sr = 48000
     n = int((tl["dur"] + 1) * sr)
     out = np.zeros(n, np.float32)
     rng = np.random.default_rng(11)
 
-    def add(i, s):
-        i = max(0, int(i))
+    def add(i, s, kind=None):
+        d = 0
+        if kind:
+            s, d = swap(kind, s)
+        i = max(0, int(i) + d)
         L = min(len(s), n - i)
         if L > 0:
             out[i:i + L] += s[:L]
 
     def blip(t, f0=1800, vol=0.12, d=0.06):
         x = np.arange(int(d * sr)) / sr
-        add(t * sr, np.sign(np.sin(2 * np.pi * f0 * x)) * np.exp(-x * 60) * vol)
+        add(t * sr, np.sign(np.sin(2 * np.pi * f0 * x)) * np.exp(-x * 60) * vol, "blip")
 
     def glitchs(t, vol=0.18):
         L = int(0.16 * sr)
         nz = rng.standard_normal(L)
         gate = np.repeat(rng.random(L // 400 + 1) > 0.45, 400)[:L]
-        add((t - 0.05) * sr, nz * gate * np.exp(-np.arange(L) / sr * 14) * vol)
+        add((t - 0.05) * sr, nz * gate * np.exp(-np.arange(L) / sr * 14) * vol, "glitch")
 
     def whoosh(t, vol=0.13):
         L = int(0.55 * sr)
         x = np.linspace(0, 1, L)
         s = np.convolve(rng.standard_normal(L), np.ones(24) / 24, "same") * np.exp(-((x - 0.6) ** 2) / 0.035)
-        add((t - 0.35) * sr, s * vol * 3)
+        add((t - 0.35) * sr, s * vol * 3, "whoosh")
 
     def impact(t, vol=0.5):
         L = int(0.7 * sr)
         x = np.arange(L) / sr
         f = 120 * np.exp(-x * 6) + 38
-        add(t * sr, np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x * 5) * vol)
+        add(t * sr, np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-x * 5) * vol, "impact")
 
     def clicks(t0, t1, vol=0.05):
         t = t0
         while t < t1:
             L = int(0.012 * sr)
-            add(t * sr, rng.standard_normal(L) * np.exp(-np.arange(L) / sr * 400) * vol)
+            add(t * sr, rng.standard_normal(L) * np.exp(-np.arange(L) / sr * 400) * vol, "key")
             t += 0.045 + rng.random() * 0.04
 
     for sc, t in zip(plan["scenes"], tl["scenes"]):
