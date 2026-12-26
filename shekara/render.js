@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 (async()=>{const [,,n,mode,a1,a2,a3]=process.argv;const S=JSON.parse(fs.readFileSync(path.join(__dirname,`p${n}.subs.json`)));
  const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.error('ҚАТЕ',e.message));
- await p.goto('file://'+path.join(__dirname,'page.html'));await p.addScriptTag({path:path.join(__dirname,`p${n}.js`)});
+ await p.goto('file://'+path.join(__dirname,'page.html'));await p.addScriptTag({path:path.join(__dirname,'set.js')});await p.addScriptTag({path:path.join(__dirname,`p${n}.js`)});
  await p.evaluate(async S=>{window.S=S;await document.fonts.load('900 60px M','Aәғқңөұүһі');await document.fonts.ready;const k=document.getElementById('k');c=k.getContext('2d',{willReadFrequently:true});
   // whip-ауысу: кесуге жақын кадрлар көлденең сырғып, бұлдырайды
   window.draw=t=>{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.filter='none';c.fillStyle='#000';c.fillRect(0,0,W,H);
