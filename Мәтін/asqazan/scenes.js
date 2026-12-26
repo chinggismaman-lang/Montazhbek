@@ -1,4 +1,4 @@
-let WORDS=[],DUR=61.2;
+let FZ=null,WORDS=[],DUR=61.2;
 const blinkAt=(t,a)=>1-Math.min(1,Math.abs(t-a)/.09),blinks=(t,s=0)=>{const q=(t+s*1.7)%3.1;return blinkAt(q,.4)};
 const G1='#B8F03A',G2='#6FCB1F',G3='#3E9A1B',PK='#FF9DB0',PK2='#F2708F',PK3='#D84C74',GEL='#7FE6FF',GEL2='#35BDEB';
 /* ---------- кейіпкерлер ---------- */
@@ -122,13 +122,14 @@ function bigAcid(x,y,s,t,o={}){at(x,y,s,o.r||0,()=>{const w=k=>S(t*5+k)*12;
   const j=o.jaw||0;path(`M-120,20 C0,-30 200,-30 300,10 C320,${120+j*120} 180,${190+j*150} 40,${180+j*130} C-70,${170+j*100} -140,${100+j*40} -120,20Z`,'#24520F',14);
   for(let i=0;i<6;i++)poly([[-92+i*66,6-S(i*.6)*14],[-36+i*66,2-S(i*.6)*14],[-62+i*66,84+(i%2)*22]],'#fff',9);for(let i=0;i<4;i++)poly([[-50+i*74,150+j*118],[4+i*74,166+j*120],[-20+i*74,92+j*96]],'#fff',9)})}
 function s3(t){const fz=21.45,q=Math.min(t,fz),e=out(P(t,16.65,17));
-  g(()=>{if(t>fz)X.filter=`grayscale(${.75*P(t,fz,fz+.15)}) brightness(${1-.35*P(t,fz,fz+.2)})`;
+  if(t<=fz||!FZ)g(()=>{
    const z=1.25-.25*e+(q>18.2?.1*P(q,18.2,21.4):0);
    if(q<18.1)cam(540,960,z,0,()=>{cave(q);sea(q,1150,1);acid(540,860+S(q*4)*20,250,q,{calm:0,lx:S(q*3)*.8,sy:1+S(q*8)*.03,mouth:'smirk'});acid(180,1090,90,q);acid(900,1110,100,q)});
    else cam(560+S(q*50)*6*P(q,20,21.4),940,z,0,()=>{cave(q);wall(820,q);const l=io(P(q,18.15,18.7)),a=P(q,19.6,21.45);sea(q,1230,1.2);
      bigAcid(mix(-380,330,l)+a*70-S(P(q,20,20.7)*PI)*70,mix(1000,840,l),1.12+a*.08,q,{jaw:.25+.45*Math.abs(S(q*5)),r:-.05+a*.1});sea(q+2,1330,1.2);
      at(940,700,1,0,()=>{eyes(46,38,{lx:-.9,px:.28,bl:blinks(q)});for(const s of[-1,1])path(`M${s*76},-62 L${s*22},-78`,null,12);path('M-34,86 q11,-18 22,0 q11,18 22,0 q11,-18 22,0',null,10);path('M96,-60 q-16,30 0,38 q16,-8 0,-38Z','#8FE3FF',5)})});
-   if(t>fz){X.filter='none'}});
+  });
+  if(t>fz){if(!FZ){FZ=document.createElement('canvas');FZ.width=W;FZ.height=H;FZ.getContext('2d').drawImage(C,0,0)}g(()=>{X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,W,H);X.filter=`grayscale(${.75*P(t,fz,fz+.15)}) brightness(${1-.35*P(t,fz,fz+.2)})`;X.drawImage(FZ,0,0)})}
   if(t>fz){const k=pop(t,fz+.05,.5),b=t>23.75?S((t-23.75)*22)*.28*Math.exp(-(t-23.75)*4):0;glow(540,720,800,'rgba(255,215,60,.65)',P(t,fz,fz+.3));rays(540,720,14,1500,t*.7,'rgba(255,240,150,.16)');at(540,720,[k*(1+b),k*(1-b)],S(t*2.2)*.07,()=>T('?',0,0,820,'#FFE14A',70));for(let i=0;i<10;i++)star4(120+rnd(i)*840,240+rnd(i*3)*960,Math.max(0,S(t*4+i*2))*44,'#fff')}}
 /* ================= 4 ================= */
 function gelTop(x,t,q){return S(x*.011+t*2.2)*13*q+S(x*.023-t*1.6)*7*q}
@@ -169,7 +170,7 @@ function s5(t){const e=out(P(t,34.4,34.7));
     if(!roll)JMP.forEach(([a,x,d],i)=>{const k=t-a;if(k<-.45||k>1.1)return;if(k<0){const q=(k+.45)/.45;acid(x-d*(1-q)*260,mix(60,top-86,q*q),92,t,{sy:1.12,sx:.92,r:d*(1-q)*.5,ly:.8})}
       else if(k<.09)acid(x,top-50+S(k/.09*PI)*50,92,t,{sx:1.35,sy:.62,mouth:'o'});else{const q=(k-.09);acid(x+d*q*620,top-86-q*1500+1050*q*q,92*(1-q*.1),t,{r:d*q*13,mouth:'o',dizzy:q>.15})}
       if(k>0&&k<.45){for(let j=0;j<9;j++){const an=-PI*(j+.5)/9;const r1=110+k*330;path(`M${x+Math.cos(an)*r1},${top+S(an)*r1*.8} l${Math.cos(an)*50*(1-k*2)},${S(an)*44*(1-k*2)}`,null,12,'#fff')}if(i%4==0)at(cl(x-d*190,250,830),top-330,pop(t,a,.2),-.1*d,()=>T('БОИНГ!',0,0,84,'#fff',24,'#1E7FC0'))}});
-    else for(let i=0;i<4;i++){const a=39.45+i*.42,k=t-a;if(k<0)continue;const x=960-k*k*300-k*330;if(x>-260)acid(x,top-78+gelTop(x,t,1),88-i%2*14,t,{r:-(960-x)/80,dizzy:1,mouth:'o'});for(let j=1;j<4;j++)path(`M${x+110+j*30},${top-130+j*32} l${70},0`,null,9,'rgba(255,255,255,.85)')}});
+    else for(let i=0;i<7;i++){const a=39.45+i*.42,k=t-a;if(k<0)continue;const x=960-k*k*300-k*330;if(x>-260)acid(x,top-78+gelTop(x,t,1),88-i%2*14,t,{r:-(960-x)/80,dizzy:1,mouth:'o'});for(let j=1;j<4;j++)path(`M${x+110+j*30},${top-130+j*32} l${70},0`,null,9,'rgba(255,255,255,.85)')}});
    if(roll)for(let i=0;i<6;i++)star4(200+rnd(i)*760,700+rnd(i*3)*330,Math.max(0,S(t*5+i*2))*36,'#fff');
    if(roll&&t>40.1)at(700,400,pop(t,40.18,.3),.08,()=>T('СЫРҒ-Ғ!',0,0,112,'#fff',28,'#1E7FC0'));if(t>41&&t<42.6)0})}
 /* ================= 6 ================= */
