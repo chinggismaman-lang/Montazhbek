@@ -36,8 +36,16 @@ for i,(seg,(a,b)) in enumerate(zip(TEXT.split('|'),SEG)):
 dur=round(m(72.8)+TAIL,3)
 json.dump(dict(dur=dur,words=out),open(H+'/words.json','w'),ensure_ascii=False)
 g=GAP[0]
-fc=f"[0]atrim=0:{g},atempo={SP}[a];[0]atrim={g},asetpts=PTS-STARTPTS,atempo={SP},adelay={int(GAP[1]*1000)}:all=1[b];[a][b]concat=n=2:v=0:a=1,adelay={int(HEAD*1000)}:all=1,apad,atrim=0:{dur},loudnorm=I=-15:TP=-1.5:LRA=7,aresample=48000[o]"
-subprocess.run(["ffmpeg","-v","error","-y","-i",H+"/dauys.mp3","-filter_complex",fc,"-map","[o]","-ac","1",W+"/voice.wav"],check=True)
+import wave
+def pcm(a): return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",H+"/dauys.mp3","-af",a,"-ac","1","-ar","48000","-f","f32le","-"],stdout=-1,check=True).stdout,np.float32)
+y=pcm(f"apad=pad_dur=1,atempo={SP},loudnorm=I=-15:TP=-1.5:LRA=7"); k=int(g/SP*48000); z=lambda q:np.zeros(int(q*48000),np.float32)
+y=np.concatenate([z(HEAD),y[:k],z(GAP[1]),y[k:],z(2)])[:int(dur*48000)]
+# туралықты тексеру: түпнұсқа қарқындылығымен салыстыру
+o=pcm("anull"); en=lambda x,t:np.sqrt(np.mean(x[max(0,int(t*48000)):int(t*48000)+2400]**2)+1e-9)
+for c in (5,20,35,50,65):
+    ts=np.arange(c,c+6,.02); A=np.log([en(o,t) for t in ts]); L=np.arange(-.5,.5,.02)
+    r=[np.corrcoef(A,np.log([en(y,m(t)+l) for t in ts]))[0,1] for l in L]; print("ығысу",c,round(float(L[int(np.argmax(r))]),2),round(max(r),3))
+with wave.open(W+"/voice.wav","wb") as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes())
 print(dur); s=-1
 for o in out:
     if o['seg']!=s: s=o['seg'];print()
