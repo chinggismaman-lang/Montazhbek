@@ -616,9 +616,10 @@ def sfx_tech(plan, tl, path, bed=True):
     import os, sys
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
     try:
-        from kit import swap
+        from kit import swap, extra
     except ImportError:
         swap = lambda kind, synth: (synth, 0)
+        extra = lambda out, events, ref: None
     sr = 48000
     n = int((tl["dur"] + 1) * sr)
     out = np.zeros(n, np.float32)
@@ -704,6 +705,7 @@ def sfx_tech(plan, tl, path, bed=True):
             b += beat
         fade = np.clip((tl["dur"] + 0.6 - T) / 1.5, 0, 1).astype(np.float32)
         out *= np.where(T > tl["dur"] - 1.5, fade, 1).astype(np.float32)
+    extra(out, plan.get("sounds"), 0.2)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

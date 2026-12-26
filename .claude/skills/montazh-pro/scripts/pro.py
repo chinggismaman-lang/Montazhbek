@@ -1395,9 +1395,10 @@ def sfx_track(edit, probe, path):
     import os, sys
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
     try:
-        from kit import swap
+        from kit import swap, extra
     except ImportError:
         swap = lambda kind, synth: (synth, 0)
+        extra = lambda out, events, ref: None
     sr = 48000
     n = int(probe["duration"] * sr) + sr
     out = np.zeros(n, np.float32)
@@ -1453,6 +1454,7 @@ def sfx_track(edit, probe, path):
         i = max(0, int(max(0, t) * sr) + d)
         j = min(n, i + len(s))
         out[i:j] += s[:j - i]
+    extra(out, edit.get("sounds"), gain["pop"])
     pcm = (np.clip(out, -1, 1) * 32767).astype("<i2")
     import wave
     with wave.open(path, "wb") as wv:

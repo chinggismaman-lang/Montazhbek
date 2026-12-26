@@ -661,9 +661,10 @@ def make_sfx(plan, tl, path):
     import os, sys
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
     try:
-        from kit import swap
+        from kit import swap, extra
     except ImportError:
         swap = lambda kind, synth: (synth, 0)
+        extra = lambda out, events, ref: None
     sr = 48000
     n = int((tl["dur"] + 1) * sr)
     out = np.zeros(n, np.float32)
@@ -706,6 +707,7 @@ def make_sfx(plan, tl, path):
                 x = np.arange(L) / sr
                 add(kw[0] * sr, np.sin(2 * np.pi * (45 + 90 * np.exp(-x * 25)) * x) * np.exp(-x * 6) * 0.55, "boom")
                 whoosh(kw[0], 0.2)
+    extra(out, plan.get("sounds"), 0.25)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

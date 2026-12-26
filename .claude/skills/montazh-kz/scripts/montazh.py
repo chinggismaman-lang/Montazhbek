@@ -891,9 +891,10 @@ def make_sfx(edit, dur, path):
     import os, sys
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
     try:
-        from kit import swap
+        from kit import swap, extra
     except ImportError:
         swap = lambda kind, synth: (synth, 0)
+        extra = lambda out, events, ref: None
     sr = 48000
     n = int((dur + 1) * sr)
     out = np.zeros(n, np.float32)
@@ -927,6 +928,7 @@ def make_sfx(edit, dur, path):
     for el in edit.get("elements", []):
         whoosh(el["s"], 0.12)
         pop(el["s"] + 0.12, 0.15)
+    extra(out, edit.get("sounds"), 0.25)
     out = np.clip(out, -0.9, 0.9)
     import wave
     with wave.open(path, "wb") as w:

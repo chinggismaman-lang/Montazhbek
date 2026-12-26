@@ -51,3 +51,20 @@ def swap(kind, synth):
     except Exception as e:
         print("ЕСКЕРТУ: sfx/%s қолданылмады (%s)" % (kind, e))
         return synth, 0
+
+
+def extra(out, events, ref):
+    """Мағынаға қарай таңдалған дыбыстарды қосады.
+    events: [{"id": "celebration-...", "t": 12.4, "vol": 1.0}], t — дыбыстың соққы сәті (секунд)."""
+    import numpy as np
+    for e in events or []:
+        try:
+            x, sync = _load(e["id"])
+            x = x * (ref * float(e.get("vol", 1.0)) / (float(np.max(np.abs(x))) + 1e-9))
+            i = int(float(e["t"]) * 48000) - sync
+            if i < 0:
+                x, i = x[-i:], 0
+            m = max(0, min(len(x), len(out) - i))
+            out[i:i + m] += x[:m]
+        except Exception as err:
+            print("ЕСКЕРТУ: дыбыс қосылмады %s (%s)" % (e, err))
