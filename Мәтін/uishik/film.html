@@ -7,4 +7,4 @@
 @font-face{font-family:MS;font-weight:900;src:url(fonts/montserrat-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:CV;src:url(fonts/Caveat.ttf)}
 body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
-<script src=words.js></script><script src=lib.js></script><script src=shots.js></script>
+<script>const EP=+(new URLSearchParams(location.search).get('ep')||1);document.write('<script src=words'+(EP>1?EP:'')+'.js><\/script>')</script><script src=lib.js></script><script src=shots.js></script><script>if(EP>1)document.write('<script src=ep'+EP+'.js><\/script>')</script>

@@ -10,6 +10,6 @@ def one(n):
     for i,(t,s) in enumerate(B[n]):
         x=16+i%3*(w+16);y=16+i//3*(h+66);im.paste(Image.open(f"{d}/f{i:02d}.jpg").resize((w,h),Image.LANCZOS),(x,y))
         dr.text((x+4,y+h+8),f"{int(t)//60}:{int(t)%60:02d}",font=f,fill="#ffd23f");dr.text((x+70,y+h+8),s,font=f,fill="white")
-    im.save(f"../../Раскадровка/uishik_раскадровка_{n+1}.jpg",quality=88)
+    im.save(f"../../Раскадровка/{P}_раскадровка_{n+1}.jpg",quality=88)
 from concurrent.futures import ThreadPoolExecutor
 list(ThreadPoolExecutor(3).map(one,range(3)))

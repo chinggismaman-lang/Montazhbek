@@ -1,5 +1,5 @@
 // Монтаж: әр кадр [басы, ауысу, сурет(T,u,q)]. Уақыт — дауыстағы сөздерге байланған.
-const END=86.7;
+let END=86.7;
 const cam=(x,y,z=1,r=0,T=0)=>{c.translate(540,830);c.rotate(r+Math.sin(T*1.1)*.004);c.scale(z,z);c.translate(-x+Math.sin(T*1.7)*5,-y+Math.cos(T*1.3)*5)};
 const talk=T=>{for(const w of WORDS)if(T>=w[1]-.03&&T<w[2]-.04)return .25+.55*Math.abs(Math.sin((T-w[1])*15));return 0};
 const sh=(T,t0,a=26)=>{const q=T-t0;return q<0||q>.6?[0,0]:[Math.sin(q*75)*a*Math.exp(-q*7),Math.cos(q*61)*a*Math.exp(-q*7)]};
@@ -95,8 +95,8 @@ const SH=[
 [82.72,'black',(T,u,q)=>{c.fillStyle='#0b0709';c.fillRect(0,0,W,H);const a=k(T,83,83.3),b=k(T,83.75,84),p=1+Math.exp(-(Math.max(0,T-83)%1.15)*7)*.025;at(540,760,()=>{if(a>0)at(0,-90,()=>tx('ЖҮЛДЕ МЕ,',0,0,128,'#fff'),mix(1.5,1,eo(a)));if(b>0)at(0,75,()=>tx('ӘЛДЕ БАЛА МА?',0,0,92,'#ffd23f'),mix(1.5,1,eo(b)))},p);c.globalAlpha=k(T,84.9,85.3);tx('Жалғасы бар…',540,1050,64,'#e9dccb',{w:800});at(540,1270,()=>yd(1.1,Math.sin(T*2)*.06))}]];
 
 // ---------- субтитр
-const HOT=/^(үйшік|үш-ақ|атылып|есікшені|бітті|шашылды|салтанат|түйілді|екінші|шықпайды|жабыстырып|жоқ|мәдина|сынақ|мәжбүр|тағдыр|жұма|түн|аяла|кетті|желімді|құламайды|есікше|жүлдеге|бабын)/i;
-const MUTE=[[23.1,28.02],[60.4,62.4]],CH=[]; // бұлтта сөз тұрғанда субтитр қайталанбайды
+let HOT=/^(үйшік|үш-ақ|атылып|есікшені|бітті|шашылды|салтанат|түйілді|екінші|шықпайды|жабыстырып|жоқ|мәдина|сынақ|мәжбүр|тағдыр|жұма|түн|аяла|кетті|желімді|құламайды|есікше|жүлдеге|бабын)/i;
+var MUTE=[[23.1,28.02],[60.4,62.4]],CH=[]; // бұлтта сөз тұрғанда субтитр қайталанбайды
 {let b=[];const fl=()=>{if(b.length)CH.push(b);b=[]};for(const w of WORDS){const n=b.concat([w]).map(x=>x[0]).join(' ').length;if(b.length&&(b.length>=3||n>19))fl();b.push(w);if(/[.,?!]$/.test(w[0]))fl()}fl()}
 function subs(T){if(T>82.7||MUTE.some(m=>T>=m[0]&&T<m[1]))return;
  let i=-1;CH.forEach((b,j)=>{if(T>=b[0][1]-.05)i=j});if(i<0)return;const b=CH[i],e=b[b.length-1][2];if(T>e+.45)return;
@@ -116,4 +116,7 @@ function draw(T){let i=0;SH.forEach((s,j)=>{if(T>=s[0]-1e-4)i=j});const s=SH[i],
 function cover(){draw.T=0;c.setTransform(1,0,0,1,0,0);S(()=>{cam(540,735,1.12,-.02,0);group.noPoster=1;group(0);group.noPoster=0;AI({x:330,y:1400,s:1.12,t:.9,nb:1,turn:.4,look:[.5,.7],eye:1.55,br:1.4,bt:-.7,mo:.85,sweat:1,L:[-112,-590],R:[112,-590]});AR({x:850,y:1400,s:1.05,t:.9,nb:1,turn:-.4,look:[-.5,-.4],br:.8,bt:-.4,mo:.3,L:[-90,-215],holdL:()=>yd(.95,-.15),R:[80,-120]});
   at(505,1290,()=>at(0,0,()=>poly(half1,'#f3e2c3')),.75,-.25);at(640,1370,roof,.7,.35);at(200,1455,()=>door(DC[0]),1,-.5);at(420,1470,()=>door(DC[1]),1,.4);at(930,1480,()=>door(DC[2]),1,.7)});vign(.35);
  at(540,395,()=>{rr(-470,-150,940,300,40,'#d8483f',12,1);tx('ҮШ КҮН',0,-52,136,'#fff',{ol:'#7d1f1c',lw:18});tx('ҚАЛДЫ!',0,72,120,'#ffd23f',{ol:'#7d1f1c',lw:18})},1,-.035);
- tx('@korkem_kozqaras',540,1690,58,'#fff',{w:800,ol:'rgba(40,20,20,.7)',lw:12})}
+ part('1-бөлім',745);tx('@korkem_kozqaras',540,1690,58,'#fff',{w:800,ol:'rgba(40,20,20,.7)',lw:12})}
+
+// обложкадағы сериал белгісі
+function part(t,x=540){at(x,612,()=>{rr(-250,-40,500,80,40,'#3b2a24',7);tx('ТӘРБИЕШІ · '+t,0,2,38,'#ffd23f')},1,-.035)}
