@@ -96,9 +96,9 @@ const SH=[
 
 // ---------- субтитр
 let HOT=/^(үйшік|үш-ақ|атылып|есікшені|бітті|шашылды|салтанат|түйілді|екінші|шықпайды|жабыстырып|жоқ|мәдина|сынақ|мәжбүр|тағдыр|жұма|түн|аяла|кетті|желімді|құламайды|есікше|жүлдеге|бабын)/i;
-var MUTE=[[23.1,28.02],[60.4,62.4]],CH=[]; // бұлтта сөз тұрғанда субтитр қайталанбайды
-{let b=[];const fl=()=>{if(b.length)CH.push(b);b=[]};for(const w of WORDS){const n=b.concat([w]).map(x=>x[0]).join(' ').length;if(b.length&&(b.length>=3||n>19))fl();b.push(w);if(/[.,?!]$/.test(w[0]))fl()}fl()}
-function subs(T){if(T>82.7||MUTE.some(m=>T>=m[0]&&T<m[1]))return;
+var SUBEND=82.7;var MUTE=[[23.1,28.02],[60.4,62.4]],CH=[]; // бұлтта сөз тұрғанда субтитр қайталанбайды
+{let b=[];const fl=()=>{if(b.length)CH.push(b);b=[]};for(const w of WORDS){const n=b.concat([w]).map(x=>x[0]).join(' ').length;if(b.length&&(b.length>=3||n>19))fl();b.push(w);if(/[.,?!»]$/.test(w[0]))fl()}fl()}
+function subs(T){if(T>SUBEND||MUTE.some(m=>T>=m[0]&&T<m[1]))return;
  let i=-1;CH.forEach((b,j)=>{if(T>=b[0][1]-.05)i=j});if(i<0)return;const b=CH[i],e=b[b.length-1][2];if(T>e+.45)return;
  const px=78,g=36;c.font=`900 ${px}px MS`;const ws=b.map(w=>w[0].toUpperCase().replace(/[.,]$/,'')),tw=ws.map(w=>c.measureText(w).width),sum=l=>l.reduce((a,j)=>a+tw[j],0)+g*(l.length-1);
  let lines=[ws.map((_,j)=>j)];if(sum(lines[0])>900&&ws.length>1){let best,bd=1e9;for(let s=1;s<ws.length;s++){const a=lines[0].slice(0,s),z=lines[0].slice(s),d=Math.max(sum(a),sum(z));if(d<bd){bd=d;best=[a,z]}}lines=best}
