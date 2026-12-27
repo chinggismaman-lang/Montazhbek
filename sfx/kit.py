@@ -68,3 +68,47 @@ def extra(out, events, ref):
             out[i:i + m] += x[:m]
         except Exception as err:
             print("ЕСКЕРТУ: дыбыс қосылмады %s (%s)" % (e, err))
+
+
+def music_path(edit):
+    """edit["music"] файлының толық жолы. Музыка жоқ болса — None, файл табылмаса — қате (рендерге дейін)."""
+    m = edit.get("music")
+    if not m or m == "none":
+        return None
+    for p in (m, os.path.join(ROOT, "..", m)):
+        if os.path.isfile(p):
+            return os.path.abspath(p)
+    raise SystemExit("ҚАТЕ: музыка файлы табылмады: %s (тізімі: music/README.md)" % m)
+
+
+def _lufs(path):
+    import re, subprocess
+    e = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-vn", "-af", "ebur128", "-f", "null", "-"],
+                       stderr=subprocess.PIPE).stderr.decode("utf-8", "replace")
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", e)
+    return float(m[-1]) if m else -70.0
+
+
+def music_bed(edit, voice, dur, out):
+    """Фондық музыканы видео ұзақтығына дәл дайындайды: қайталайды, басы мен соңын жұмсартады.
+    music_volume — дауысқа қатысты деңгей (0.12 ≈ дауыстан 18 дБ тыныш). voice=None болса, дауыссыз видео."""
+    import subprocess
+    src = music_path(edit)
+    if not src:
+        return None
+    vol = float(edit.get("music_volume", 0.12 if voice else 0.8))
+    ref = _lufs(voice) if voice else -16.0
+    if ref < -45:  # іс жүзінде үнсіз видео
+        ref = -16.0
+    gain = vol * 10 ** ((ref - _lufs(src)) / 20.0)
+    fade = min(1.5, dur / 4.0)
+    ch = "2"
+    if voice:  # моно дауысқа моно музыка: әйтпесе ffmpeg дауысты 3 дБ бәсеңдетеді
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels",
+                            "-of", "csv=p=0", voice], stdout=subprocess.PIPE).stdout.decode().strip()
+        ch = "1" if r.startswith("1") else "2"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-i", src, "-vn", "-t", "%.3f" % dur, "-af",
+                    "volume=%.5f,afade=t=in:d=%.2f,afade=t=out:st=%.3f:d=%.2f" % (gain, fade / 3, dur - fade, fade),
+                    "-ar", "48000", "-ac", ch, out], check=True)
+    print("музыка: %s" % os.path.basename(src))
+    return out

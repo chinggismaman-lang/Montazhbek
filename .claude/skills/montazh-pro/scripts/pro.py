@@ -1545,9 +1545,17 @@ def cmd_sketches(a):
     print("голубая рамка = safe zone, красная зона = кнопки Instagram (на видео их не будет)")
 
 
+def music_kit():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
+    import kit
+    return kit
+
+
 def cmd_render(a):
     import numpy as np
     P, probe, faces, edit, geom = load_all(a.video)
+    if edit.get("music"):
+        music_kit().music_path(edit)  # нет файла — остановка до рендера
     issues = layout_report(edit, faces, geom, fix=True)
     if issues:
         print("ВНИМАНИЕ перед рендером:\n  - " + "\n  - ".join(issues))
@@ -1595,16 +1603,23 @@ def cmd_render(a):
     n_sfx = sfx_track(edit, probe, sfx)
     out = next_version(os.path.join(P["root"], "Дайын"), P["name"], ".mp4")
     ab = "192k" if a.max_mb else "256k"
+    music = None
+    if edit.get("music"):
+        music = music_kit().music_bed(edit, probe["source"] if probe.get("has_audio") else None,
+                                      probe["duration"], os.path.join(P["work"], "music.wav"))
     if probe.get("has_audio"):
-        run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-i", probe["source"], "-i", sfx, "-filter_complex",
-             "[1:a:0]aresample=48000[v];[2:a]aresample=48000,aformat=channel_layouts=stereo[s];"
-             "[v][s]amix=inputs=2:duration=first:normalize=0[a]",
+        run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-i", probe["source"], "-i", sfx] +
+            (["-i", music] if music else []) + ["-filter_complex",
+             "[1:a:0]aresample=48000[v];[2:a]aresample=48000,aformat=channel_layouts=stereo[s];" +
+             ("[v][s][3:a]amix=inputs=3" if music else "[v][s]amix=inputs=2") + ":duration=first:normalize=0[a]",
              "-map", "0:v", "-map", "[a]", "-c:v", "copy",
              "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
              "-c:a", "aac", "-b:a", ab,
              "-t", "%.3f" % probe["duration"], "-movflags", "+faststart", out])
     else:
-        run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-c", "copy", "-bsf:v",
+        run(["ffmpeg", "-y", "-v", "error", "-i", tmp] +
+            (["-i", music, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", ab] if music else []) +
+            ["-c:v", "copy", "-bsf:v",
              "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1", out])
     d = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                    "default=nw=1:nk=1", out]).stdout.strip() or 0)

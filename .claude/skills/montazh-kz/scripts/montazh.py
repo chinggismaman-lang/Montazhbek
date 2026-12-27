@@ -947,9 +947,17 @@ def next_version(name):
     return os.path.join(DIRS["out"], "%s_v%d.mp4" % (name, v))
 
 
+def music_kit():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../sfx"))
+    import kit
+    return kit
+
+
 def cmd_render(a):
     import numpy as np
     name, wd, info, edit = load(a.video)
+    if edit.get("music"):
+        music_kit().music_path(edit)  # файл жоқ болса — рендерге дейін тоқтайды
     comp = Compositor(info, edit)
     if comp.issues:
         print("ЕСКЕРТУ (рендер жалғасады):\n- " + "\n- ".join(comp.issues))
@@ -994,12 +1002,26 @@ def cmd_render(a):
     dec.wait()
     # дыбыс: дауыс өзгеріссіз + жеңіл эффектілер
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", tmp]
-    if info["audio"] and edit.get("sfx", True):
-        sfx = os.path.join(wd, "sfx.wav")
-        make_sfx(edit, info["dur"], sfx)
-        cmd += ["-i", a.video, "-i", sfx, "-filter_complex",
-                "[1:a]aresample=48000[v];[2:a]volume=0.5[s];[v][s]amix=inputs=2:normalize=0:duration=first[a]",
-                "-map", "0:v", "-map", "[a]"]
+    music = None
+    if edit.get("music"):
+        music = music_kit().music_bed(edit, a.video if info["audio"] else None, info["dur"], os.path.join(wd, "music.wav"))
+    use_sfx = info["audio"] and edit.get("sfx", True)
+    if info["audio"] and (use_sfx or music):
+        cmd += ["-i", a.video]
+        flt, ins = "[1:a]aresample=48000[v]", ["[v]"]
+        if use_sfx:
+            sfx = os.path.join(wd, "sfx.wav")
+            make_sfx(edit, info["dur"], sfx)
+            cmd += ["-i", sfx]
+            flt += ";[2:a]volume=0.5[s]"
+            ins.append("[s]")
+        if music:
+            cmd += ["-i", music]
+            ins.append("[%d:a]" % (len(ins) + 1))
+        flt += ";%samix=inputs=%d:normalize=0:duration=first[a]" % ("".join(ins), len(ins))
+        cmd += ["-filter_complex", flt, "-map", "0:v", "-map", "[a]"]
+    elif music:
+        cmd += ["-i", music, "-map", "0:v", "-map", "1:a"]
     elif info["audio"]:
         cmd += ["-i", a.video, "-map", "0:v", "-map", "1:a"]
     cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out]
