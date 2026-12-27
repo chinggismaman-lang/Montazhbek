@@ -44,3 +44,8 @@ function coverT(n){T('ШЕКАРАДАҒЫ',540,330,150,'#fff',{s:INK,lw:34,max:
 function coverBg(a,b,d){fill(b);c.fillStyle=rg(540,900,100,1300,a,b,d);c.fillRect(0,0,W,H);rays(540,900,20,'rgba(0,0,0,.2)',.1)}
 const run=(SC,t)=>{let s=SC[0];for(const q of SC)if(t>=q[0])s=q;s[1](t,t-s[0])};
 function bill(x,y,s,r,fire,t){G(x,y,s,r,()=>{c.save();c.shadowColor=fire?'#ff5a1f':'rgba(0,0,0,.5)';c.shadowBlur=fire?70:26;R(-190,-250,380,500,18,'#5c1a26',INK,11);c.restore();R(-160,-220,320,440,6,'#f8f3e6',INK,6);T('ШОТ',0,-176,48,INK);[['Стейк','68 000'],['Устрица','54 000'],['Лимонад','16 500'],['Су','0']].forEach(([a,b],i)=>{T(a,-140,-110+i*46,28,'#555',{a:'left',w:700});T(b,140,-110+i*46,28,'#555',{a:'right',w:700})});P([[-140,76],[140,76]],null,'#999',4,1);T('БАРЛЫҒЫ',0,106,28,INK);T('138 500 ₸',0,158,62,RED)})}
+
+// WD=1 — көлденең режим (wide.js қосады). SPL: экранды бөлу (тікте үсті/асты, көлденеңде сол/оң)
+let WD=0;
+let SPL=(top,y,cy)=>{c.beginPath();c.rect(0,top?0:y,W,top?y:H);c.clip()};
+let DIV=(y,h,col)=>{c.fillStyle=col;c.fillRect(0,y-h/2,W,h)};
