@@ -25,4 +25,4 @@ DIV=(y,h,col)=>scr(()=>{c.fillStyle=col;c.fillRect(952,0,16,HH)});
 const _R=R;R=function(x,y,w,h,r,f,s,l){if(x<=-100&&x+w>=1180&&w<2000){x=-1700;w=4500}_R(x,y,w,h,r,f,s,l)};
 const _tape=tape;tape=function(x1,y1,x2,y2,w,s,k){if(x1<=-60&&x2>=1140){const m=(y2-y1)/(x2-x1);x1-=1600;y1-=1600*m;x2+=1100;y2+=1100*m}_tape(x1,y1,x2,y2,w,s,k)};
 function binoW(){const o=new OffscreenCanvas(WW,HH),g=o.getContext('2d');g.fillStyle='#050308';g.fillRect(0,0,WW,HH);g.globalCompositeOperation='destination-out';for(const x of [650,1270]){const r=g.createRadialGradient(x,520,470,x,520,550);r.addColorStop(0,'#000');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.beginPath();g.arc(x,520,550,0,7);g.fill()}scr(()=>c.drawImage(o,0,0))}
-coverT=function(n){scr(()=>{T('ШЕКАРАДАҒЫ',500,330,150,'#fff',{s:INK,lw:36,max:860});T('ТҰЗАҚ',500,520,250,YEL,{s:INK,lw:46,max:860});_R(270,690,460,140,28,INK);T(n+'-БӨЛІМ',500,763,92,'#fff')})};
+coverT=function(n){scr(()=>{T('ШЕКАРАДАҒЫ',500,330,150,'#fff',{s:INK,lw:36,max:860});T('ТҰЗАҚ',500,520,250,YEL,{s:INK,lw:46,max:860});const f=window.FD;_R(f?90:270,690,f?820:460,140,28,INK);T(f?'ТОЛЫҚ ФИЛЬМ':n+'-БӨЛІМ',500,763,f?84:92,'#fff')})};
