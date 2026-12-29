@@ -202,7 +202,7 @@ def voice_from_file_sent(plan, wd, vc):
 
 def cmd_voice(a):
     plan, name, wd = load_plan(a.plan)
-    vc = plan.get("voice", {"engine": "piper", "speaker": 0})
+    vc = plan.get("voice", {"engine": "pocket", "voice": "M1"})
     eng = vc.get("engine", "piper")
     if eng == "file":
         # "path" (tech стилі) және "file"/"src" — бәрі бір мағына: дайын дауыс файлы
