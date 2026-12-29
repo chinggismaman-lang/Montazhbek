@@ -39,5 +39,7 @@
 
 ## Лицензиялар
 - Шрифттер (Montserrat, Oswald, Caveat, Rubik, PT, JetBrains Mono) — SIL Open Font License.
+- Tynda-TTS-kk дикторлары (F1–F3, M1–M2) — CC-BY-4.0. Авторы: Raushan Baisalova; негізі: Kyutai Pocket TTS, ISSAI KazakhTTS2.
+- Pocket TTS KZ (female, male, 6 эмоция) — CC-BY-4.0, TilLabs / Kyutai / ISSAI. KazEmoTTS дерегінің коммерциялық құқығы нақтыланбаған, сондықтан жарнамаға қолданбаңыз.
 - Piper қазақ дауыстары (ISSAI KazakhTTS) — CC-BY-4.0, setup кезінде жүктеледі. Автор: ISSAI.
 - YuNet (OpenCV Zoo) — MIT; MediaPipe модельдері — Apache 2.0.

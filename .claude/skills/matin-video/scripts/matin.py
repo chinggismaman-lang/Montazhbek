@@ -213,12 +213,19 @@ def cmd_voice(a):
         if plan.get("look") == "altyn" or vc.get("split") == "sentences":
             return voice_from_file_sent(plan, wd, vc)
         return voice_from_file(plan, wd, vc)
+    if eng == "pocket":  # табиғи дикторлар (pocket.py): барлық сахна бір жүктеуде
+        import pocket
+        pocket.speak([{"text": strip_stars(sc.get("speak") or sc.get("tts") or sc["text"]), "out": os.path.join(wd, "scene%02d.wav" % i),
+                       "voice": vc.get("voice", "F1"), "emotion": sc.get("emotion") or vc.get("emotion"),
+                       "speed": vc.get("speed", 1.0)} for i, sc in enumerate(plan["scenes"])])
     t, scenes, wavs = LEAD, [], []
     for i, sc in enumerate(plan["scenes"]):
         wp = os.path.join(wd, "scene%02d.wav" % i)
         txt = strip_stars(sc.get("speak") or sc.get("tts") or sc["text"])  # speak/tts: дауысқа арналған оқылуы (Claude → Клод)
         if eng == "elevenlabs":
             heard = tts_eleven(txt, wp, vc["voice_id"], vc.get("model", "eleven_v3"), vc.get("speed", 1.0))
+        elif eng == "pocket":
+            heard = None  # төменде бір рет дайындалған
         else:
             heard = tts_piper(txt, wp, vc.get("speaker", 0), vc.get("speed", 1.0))
         dur, sr = wav_info(wp)
