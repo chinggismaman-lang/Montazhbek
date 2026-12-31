@@ -566,6 +566,18 @@ def mtun(cv, t, d):
     """түндегі шырағы жанған киіз үй"""
     cv.drawCircle(540, 1000, 560, fill(0xFFFFA940, .38 * ez(t * 2) * (1 + .1 * sin(t * 4)), 160, True)); yurt(cv, 540, 1120, 1.25, .5 + t / .8, t)
     for i in range(16): twinkle(cv, (i * 263) % W, 330 + (i * 151) % 420, 12 + i % 4 * 6, .5 + .5 * sin(t * 4 + i * 1.7))
+def mhearts(cv, t, d):
+    rays(cv, 540, 500, 1300, t, 18, .22); [cv.drawPath(heart(540 + 400 * sin(i * 2.4 + t * .4), 1200 - 950 * ((t * .45 + i / 13) % 1), 20 + i % 4 * 9), fill(0xFFFF5A72, .92 * sin(((t * .45 + i / 13) % 1) * math.pi))) for i in range(13)]
+def murpaq(cv, t, d):
+    """ұрпақ ағашы: үлкен жүректен балаға, немереге, шөбереге тараған жүректер"""
+    cv.drawCircle(540, 720, 520, fill(0xFFFFB347, .28, 130, True)); L = [[(540, 440, 96)], [(300, 690, 66), (780, 690, 66)], [(170, 930, 46), (410, 930, 46), (670, 930, 46), (910, 930, 46)]]
+    for r in (0, 1):
+        for i, (x, y, _) in enumerate(L[r + 1]):
+            a, b, _ = L[r][i // 2]; p = skia.Path(); p.moveTo(a, b); p.cubicTo(a, (b + y) / 2, x, (b + y) / 2, x, y); glow(cv, p, 6, cl((t - .15 - r * .3) / .35))
+    for r, row in enumerate(L):
+        for i, (x, y, z) in enumerate(row):
+            k = back((t - r * .32) / .3) if t > r * .32 else 0
+            if k > 0: p = heart(x, y, z * k * (1 + .05 * sin(t * 7 + i))); cv.drawPath(p, fill(0xFFFF3B5C, .55, 30, True)); cv.drawPath(p, fill((0xFFD91E3C, 0xFFF0465F, 0xFFFF7A8C)[r])); cv.drawPath(p, stroke(GOLD, 5))
 def mbaq(cv, t, d):
     """шаңыраққа қонған бақ құсы"""
     rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
@@ -732,6 +744,7 @@ def frame(T):
     if n and tl < .16: cv.saveLayerAlpha(None, int(255 * (1 - tl / .16))); pm(cv, T - ps, s - ps); cv.restore()
     if tl < .12 and n: cv.saveLayerAlpha(None, int(255 * tl / .12)); mo(cv, tl, e - s); cv.restore()
     else: mo(cv, tl, e - s)
+    if ST["P"].get("season") == "қыс" and SH[n][2] not in ST["P"].get("indoor", []): snow(cv, T, 95, .9, 11)      # қысқы күндерде бүкіл видеода қар жауады
     dust(cv, T, 22, 8, .7)
     text(cv, i, T, T - ST['st'][i], 0); badge(cv, T); sf.flushAndSubmit()
     o = b[..., :3].astype(np.float32); k = min(1, T / .5) * cl((ST["dur"] - T) / .7)
