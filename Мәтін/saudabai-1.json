@@ -1,0 +1,250 @@
+{
+ "name": "saudabai-1",
+ "lang": "kk",
+ "voice": {
+  "engine": "piper",
+  "speaker": 1,
+  "speed": 0.97
+ },
+ "theme": {
+  "bg1": "#090A1A",
+  "bg2": "#2A1B5E",
+  "accent": "#FFC53D"
+ },
+ "scenes": [
+  {
+   "kind": "say",
+   "text": "Ең *арзан* нәрсені ең *қымбат* тауарға айналдыру үшін маған он жыл жетті."
+  },
+  {
+   "kind": "say",
+   "text": "Баяғыда тыныштық *тегін* еді. Кешкісін үйге келетінсің, терезеден қарға қарайтынсың, ішіңдегі ойды ешкім бөлмейтін."
+  },
+  {
+   "kind": "say",
+   "text": "Бірақ үнсіз отырған адамнан *кіріс* түспейді."
+  },
+  {
+   "kind": "say",
+   "text": "Сондықтан мен әрбір үзілісті толтырдым: лифтке *әуен,* дастарқанға *экран,* ұйықтар алдына шексіз *жаңалық.*"
+  },
+  {
+   "kind": "say",
+   "text": "Араға біраз жыл салып, миың тыныштықтан *қорқатын* болды — бес секунд үнсіз қалса, қолың *еріксіз* қалтаға барады."
+  },
+  {
+   "kind": "say",
+   "text": "Дәл сол кезде мен *екінші* есікті аштым. Енді саған дыбыс өткізбейтін құлаққап, тыныш демалыс аймағы, үнсіздік курсы мен ұйқыға арналған әуен *сатамын.*"
+  },
+  {
+   "kind": "say",
+   "text": "Алдымен тыныштығыңды өзіңнен *алып,* кейін өзіңе қайта *саттым.*"
+  },
+  {
+   "kind": "say",
+   "text": "Бірақ бір жақсы жаңалық бар: нағыз тыныштық *сатылмайды.*"
+  },
+  {
+   "kind": "say",
+   "text": "Бүгін кешке *он минутқа* телефонды арғы бөлмеге қойып көрші."
+  },
+  {
+   "kind": "say",
+   "text": "Сол он минут — биыл өзіңе қайтарған ең алғашқы таза *байлығың* болады."
+  }
+ ],
+ "outro": 3.2,
+ "music_parts": [
+  {
+   "mood": "dukan",
+   "from": 0,
+   "to": 55.5,
+   "vol": 0.3,
+   "fade": 0.25
+  },
+  {
+   "mood": "estelik",
+   "from": 59.6,
+   "to": null,
+   "vol": 0.36,
+   "fade": 1.0
+  }
+ ],
+ "sounds": [
+  {
+   "id": "digital-power-up",
+   "t": 0.1,
+   "vol": 0.4
+  },
+  {
+   "id": "money-register",
+   "t": 2.3,
+   "vol": 0.8
+  },
+  {
+   "id": "pop-medium-in",
+   "t": 4.7,
+   "vol": 0.5
+  },
+  {
+   "id": "pop-small-in",
+   "t": 8.2,
+   "vol": 0.6
+  },
+  {
+   "id": "shimmer-short-soft",
+   "t": 13.2,
+   "vol": 0.4
+  },
+  {
+   "id": "notification-failure-low",
+   "t": 17.7,
+   "vol": 0.55
+  },
+  {
+   "id": "pop-medium-in",
+   "t": 22.0,
+   "vol": 0.5
+  },
+  {
+   "id": "pop-medium-in",
+   "t": 23.05,
+   "vol": 0.5
+  },
+  {
+   "id": "pop-medium-in",
+   "t": 24.9,
+   "vol": 0.5
+  },
+  {
+   "id": "notification-failure-wobble",
+   "t": 30.3,
+   "vol": 0.45
+  },
+  {
+   "id": "time-clock",
+   "t": 31.3,
+   "vol": 0.5
+  },
+  {
+   "id": "notification-attention-clear",
+   "t": 33.7,
+   "vol": 0.5
+  },
+  {
+   "id": "riser-1s-soft",
+   "t": 38.9,
+   "vol": 0.45
+  },
+  {
+   "id": "money-card-tap",
+   "t": 43.15,
+   "vol": 0.5
+  },
+  {
+   "id": "money-card-tap",
+   "t": 44.65,
+   "vol": 0.5
+  },
+  {
+   "id": "money-card-tap",
+   "t": 46.3,
+   "vol": 0.5
+  },
+  {
+   "id": "money-card-tap",
+   "t": 47.5,
+   "vol": 0.5
+  },
+  {
+   "id": "money-coins-pour",
+   "t": 49.3,
+   "vol": 0.45
+  },
+  {
+   "id": "whoosh-medium-medium",
+   "t": 52.75,
+   "vol": 0.5
+  },
+  {
+   "id": "money-register",
+   "t": 54.8,
+   "vol": 0.6
+  },
+  {
+   "id": "shimmer-long-soft",
+   "t": 57.6,
+   "vol": 0.4
+  },
+  {
+   "id": "impact-deep-firm",
+   "t": 58.92,
+   "vol": 0.9
+  },
+  {
+   "id": "notification-message-out-soft",
+   "t": 63.3,
+   "vol": 0.45
+  },
+  {
+   "id": "shimmer-medium-soft",
+   "t": 69.8,
+   "vol": 0.45
+  },
+  {
+   "id": "pop-large-in",
+   "t": 70.8,
+   "vol": 0.5
+  },
+  {
+   "id": "digital-power-down",
+   "t": 73.15,
+   "vol": 0.4
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 6.61,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 15.3,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 18.86,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 27.14,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 36.25,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 50.1,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 55.6,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 59.68,
+   "vol": 0.35
+  },
+  {
+   "id": "whoosh-fast-medium",
+   "t": 64.85,
+   "vol": 0.35
+  }
+ ]
+}
