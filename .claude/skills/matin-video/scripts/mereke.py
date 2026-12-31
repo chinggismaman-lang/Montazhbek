@@ -283,39 +283,15 @@ def m10(cv, t, d):
     s = 90 * back(t * 2) * (1 + .1 * max(0, sin(t * 9))); cv.drawCircle(400, 1070, 240, fill(0xFFFF9AA8, .35 * cl(t * 2), 90, True)); p = heart(400, 860, s); cv.drawPath(p, fill(0xFFFF4D6D, .9)); glow(cv, p, 5, 1, 0xFFFFC2CC)
     for i in range(16):
         u = (t * .55 + i / 16) % 1; cv.drawPath(heart(400 + 330 * sin(i * 1.9 + u * 2) * u, 1000 - 860 * u, 12 + (i * 7) % 24), fill([0xFFFF6B86, 0xFFFFB3C0, GOLD][i % 3], (1 - u) * cl(t * 3)))
-def muiz(x, y, s, d=1):
-    """қос қошқар мүйіз (жоғары-төмен) + ортасында ромб — шапанның ірі оюы"""
-    p = horn(x, y - s * .55, s, d); p.addPath(horn(x, y + s * .55, s, -d)); r = s * .42; p.addPath(poly([(x, y - r), (x + r, y), (x, y + r), (x - r, y), (x, y - r)])); return p
-
-
-def shapan(cv, x, y, s, k, t):
-    """қазақ шапаны: белі қиылмаған, кең, ұзын, алды ашық, өңірі мен етегі оюлы; үстінде айыр қалпақ"""
-    if k <= 0: return
-    q = back(k); o = ez(k * 1.2 - .2); cv.save(); cv.translate(x, y); cv.scale(s * q, s * q); cv.drawOval(skia.Rect.MakeLTRB(-430, -420, 430, 480), fill(0xFFFFC04D, .5, 110, True))
-    NAVY, DK = 0xFF14357F, 0xFF0B1F52
-    def velvet(p, x0, x1):
-        g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(x0, 0), (x1, 0)], [0xFF0E2A6B, 0xFF1E4DAE, 0xFF143A8C, 0xFF2456BC, 0xFF0C2358], [0, .25, .5, .75, 1])); cv.drawPath(p, fill(0xFF000000, .4, 16)); cv.drawPath(p, g)
-    def band(l, tp, r, bt): cv.drawRect(skia.Rect.MakeLTRB(l, tp, r, bt), fill(GOLD)); cv.drawRect(skia.Rect.MakeLTRB(l, tp + 7, r, bt - 7), fill(DK))
-    for m in (-1, 1):   # кең, түзу жең
-        cv.save(); cv.translate(m * 178, -262); cv.rotate(-m * (6 + 20 * o)); p = skia.Path(); p.moveTo(-m * 60, -30); p.lineTo(m * 58, -8); p.lineTo(m * 84, 470); p.lineTo(-m * 84, 470); p.close(); velvet(p, -84, 84)
-        cv.save(); cv.clipPath(p, doAntiAlias=True); band(-100, 384, 100, 470); [cv.drawPath(horn(i * 52, 428, 20), stroke(GOLD, 5)) for i in (-1, 0, 1)]; cv.restore(); cv.drawPath(muiz(m * 26, 272, 27), stroke(GOLD, 5)); cv.restore()
-    L = skia.Path(); L.moveTo(-60, -318); L.lineTo(60, -318); L.lineTo(74, 470); L.lineTo(-74, 470); L.close(); cv.drawPath(L, fill(0xFF7E1024))   # ішкі астары
-    for i in range(-2, 3): cv.drawLine(i * 24, -300, i * 26, 470, stroke(0xFF4E0814, 3, .6))
-    for m in (-1, 1):   # екі өңірі, белсіз түзу пішім
-        P = skia.Path(); P.moveTo(m * 52, -330); P.quadTo(m * 150, -318, m * 236, -276); P.lineTo(m * 262, 100); P.lineTo(m * 288, 480); P.lineTo(m * 66, 480); P.lineTo(m * 44, -120); P.close(); velvet(P, 40 * m, 290 * m)
-        cv.save(); cv.clipPath(P, doAntiAlias=True); band(-300, 392, 300, 480); [cv.drawPath(horn(m * (96 + i * 58), 438, 21), stroke(GOLD, 5)) for i in range(4)]
-        e = skia.Path(); e.moveTo(m * 52, -340); e.lineTo(m * 44, -120); e.lineTo(m * 66, 490); cv.drawPath(e, stroke(GOLD, 104)); cv.drawPath(e, stroke(DK, 90))   # өңір жиегі
-        for i in range(11): cv.save(); cv.translate(m * (74 - 6 * (i < 3) + i * 1.4), -285 + i * 64); cv.rotate(m * 90); cv.drawPath(horn(0, 0, 14), stroke(GOLD, 4)); cv.restore()
-        cv.restore(); glow(cv, muiz(m * 172, -140, 42), 7, k * 1.5 - .3); glow(cv, muiz(m * 184, 210, 46), 7, k * 1.5 - .45)
-    c = skia.Path(); c.moveTo(-64, -322); c.quadTo(0, -372, 64, -322); cv.drawPath(c, stroke(GOLD, 42)); cv.drawPath(c, stroke(DK, 28))   # жаға
-    # айыр қалпақ
-    cv.save(); cv.translate(0, -400 - 60 * (1 - ez(k * 1.3 - .3)))
-    h = skia.Path(); h.moveTo(-104, 0); h.cubicTo(-98, -92, -52, -170, 0, -196); h.cubicTo(52, -170, 98, -92, 104, 0); h.close(); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-104, 0), (104, 0)], [0xFFD9CDB4, 0xFFFFFBF0, 0xFFF6EDD8, 0xFFC9B994])); cv.drawPath(h, fill(0xFF000000, .4, 14)); cv.drawPath(h, g)
-    cv.drawLine(0, -194, 0, -20, stroke(DK, 5)); cv.drawPath(horn(-46, -72, 20), stroke(NAVY, 5)); cv.drawPath(horn(46, -72, 20), stroke(NAVY, 5)); cv.drawCircle(0, -200, 9, fill(GOLD))
-    for m in (-1, 1):   # екіге айырылған қайырма
-        b = skia.Path(); b.moveTo(m * 5, 14); b.lineTo(m * 16, -40); b.quadTo(m * 80, -34, m * 152, -66); b.quadTo(m * 140, 6, m * 100, 26); b.quadTo(m * 50, 34, m * 5, 14); b.close(); cv.drawPath(b, fill(NAVY)); cv.drawPath(b, stroke(GOLD, 5)); cv.drawPath(horn(m * 70, -6, 14), stroke(GOLD, 4))
-    cv.restore(); [twinkle(cv, xx, yy, 34, max(0, sin(t * 5 + xx))) for xx, yy in ((-190, -250), (180, 60), (0, -590), (230, 380), (-250, 330))]; cv.restore()
-def m11(cv, t, d): rays(cv, 540, 640, 1300, t, 20, .5); shapan(cv, 540, 740, .86, t / .5, t); dust(cv, t * 2, 44)
+def m11(cv, t, d):
+    """желбіреген ту (tu.png — фотодан қиылған); сабы тік тұрады, толқын ұшына қарай күшейеді"""
+    if "tu" not in ST:
+        im = cv2.imread(os.path.join(ST["dir"], "tu.png"), -1).astype(np.float32); im[..., :3] *= im[..., 3:] / 255; ST["tu"] = np.pad(np.concatenate([im[:-6], np.repeat(im[-7:-6], 620, 0)]), ((60, 0), (60, 60), (0, 0))); ST["tuh"] = im.shape[0] + 120
+    im = ST["tu"]; h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u = np.clip((.86 * w - xx) / (.8 * w), 0, 1)
+    ph = xx * .0125 + yy * .003 + t * 7.5; f = cv2.remap(im, xx + 9 * u * np.cos(ph * 1.2), yy + 40 * u ** 1.1 * np.sin(ph), cv2.INTER_LINEAR); sh = 1 + .2 * u * np.cos(ph)
+    f[..., :3] *= sh[..., None]; f[..., :3] = np.minimum(f[..., :3], f[..., 3:]); rays(cv, 560, 560, 1600, t * 1.5, 22, .55 * ez(t * 2)); cv.drawCircle(520, 640, 420, fill(GOLD, .35 * ez(t * 2), 120, True))
+    a = np.ascontiguousarray(f.clip(0, 255).astype(np.uint8)); im2 = skia.Image.fromarray(a, colorType=skia.kBGRA_8888_ColorType, alphaType=skia.kPremul_AlphaType)
+    z = .8 + .2 * back(t / .45); cv.save(); cv.translate(560, 800); cv.scale(z, z); cv.drawImage(im2, -w / 2, -ST["tuh"] * .52); cv.restore(); dust(cv, t * 2, 60)
 def mcity(cv, t, d): rays(cv, 540, 420, 1300, t, 18, .35); [bird(cv, 60 + 520 * t + i * 80, 900 - 170 * t - abs(i - 2) * 60, .5, t * 9 + i, 0xFFFFFFFF, .95, 60) for i in range(5)]; snow(cv, t, 60, .7)
 def m5b(cv, t, d):
     for i in range(5): u = (t * .7 + i / 5) % 1; R = 60 + 560 * u; cv.drawOval(skia.Rect.MakeLTRB(540 - R, 1050 - R * .24, 540 + R, 1050 + R * .24), stroke(0xFFFFE7B0, 5, (1 - u) * cl(t * 4)))
