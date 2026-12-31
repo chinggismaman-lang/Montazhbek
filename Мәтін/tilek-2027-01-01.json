@@ -3,9 +3,10 @@
  "lang": "kk",
  "look": "mereke",
  "voice": {
-  "engine": "piper",
-  "speaker": 5,
-  "speed": 0.97
+  "engine": "elevenlabs",
+  "voice_id": "fDXfKqxEHiRSijqyeO06",
+  "model": "eleven_v3",
+  "stability": 0.5
  },
  "music_volume": 0.2,
  "scenes": [
@@ -89,7 +90,6 @@
   "жылыңыз",
   "құтты"
  ],
- "dur": 35.4,
  "shots": [
   [
    0,
@@ -232,32 +232,32 @@
   },
   {
    "id": "shimmer-medium-sparkle",
-   "t": 8.2,
+   "t": 8.33,
    "vol": 0.45
   },
   {
    "id": "shimmer-short-bright",
-   "t": 13.0,
+   "t": 12.24,
    "vol": 0.45
   },
   {
    "id": "shimmer-medium-soft",
-   "t": 20.0,
+   "t": 19.16,
    "vol": 0.45
   },
   {
    "id": "shimmer-medium-bright",
-   "t": 26.4,
+   "t": 27.32,
    "vol": 0.5
   },
   {
    "id": "celebration-fireworks",
-   "t": 29.9,
+   "t": 31.08,
    "vol": 0.6
   },
   {
    "id": "shimmer-long-sparkle",
-   "t": 32.1,
+   "t": 33.36,
    "vol": 0.6
   }
  ],
@@ -268,5 +268,6 @@
    "ЖҰМА"
   ],
   "sub": "Бүгінгі ақ тілек"
- }
+ },
+ "dur": 36.56
 }
