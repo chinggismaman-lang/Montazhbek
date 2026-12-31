@@ -110,9 +110,10 @@ const TT=[["ҚАЙЫРЛЫ","ТАҢ"],["ЖҰМА","МҮБӘРАК"],["АБАЙ",
 const COL=[['#3a1050','#b8431f','#ff9a3c'],['#053a35','#0b6b4a','#37d39a'],['#0a1f56','#1560a0','#4cc3ff'],['#0b3a3a','#14614f','#5ee6b0'],['#4a1a08','#a8620c','#ffcf3c'],['#4a0a28','#a81c3c','#ff6a7a'],['#1c2340','#434f7a','#a9b8ff'],['#2a0f5c','#6a2ea8','#b98cff'],['#5a0f48','#b8306f','#ff8fc0'],['#2c1c08','#8a5a14','#ffe07a'],['#4a0820','#b01838','#ff6b85'],['#0a0824','#2b2168','#a08fff']];
 const NOM=[];LINES.forEach((l,i)=>{if(l.k){const b=[];for(let j=i+1;j<LINES.length&&!LINES[j].k&&b.length<2;j++)b.push(LINES[j].words[0].s);NOM.push({T:l.words[0].s-.16,te:l.words.at(-1).e,ws:l.words,b})}});
 const FIN=LINES.findIndex(l=>l.words[0].w=='Бұрын');const FT=LINES[FIN].words[0].s-.25;NOM.forEach((n,i)=>n.E=i<11?NOM[i+1].T:FT);
+for(const c of CAP)for(const x of[7.95,...NOM.map(n=>n.T),FT,END,...[1,2,3,4,5,6].map(k=>LINES[FIN+k].words[0].s-.2)])if(c.s<x-.3&&c.e>x)c.e=x;
 function shake(t,t0,a){const d=t-t0;return d<0||d>.5?[0,0]:[Math.sin(d*90)*a*Math.exp(-d*9),Math.cos(d*73)*a*Math.exp(-d*9)]}
 function nomScene(t,i){const n=NOM[i],[c1,c2,ac]=COL[i],T=n.T;const hold=Math.max(n.te+.05,T+.95),m=io(pr(t,hold-.1,.38));const [sx,sy]=shake(t,n.ws.at(-1).s,26);
- g.save();const z=1+.035*pr(t,T,n.E-T)+.06*Math.exp(-(t-T)*7);g.translate(cx+sx,PY+sy);g.scale(z,z);g.translate(-cx,-PY);bg(t,c1,c2,ac,1);
+ g.save();const z=1.056+.03*pr(t,T,n.E-T)+.06*Math.exp(-(t-T)*7);g.translate(cx+sx,PY+sy);g.scale(z,z);g.translate(-cx,-PY);bg(t,c1,c2,ac,1);
  snow(t,46,.6);
  if(m>0)at(cx,PY,.72+.28*m,0,()=>{g.translate(-cx,-PY);P[i](t,hold-.3,n.b)},m);g.restore();
  frame(t);
