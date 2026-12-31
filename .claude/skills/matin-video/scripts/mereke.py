@@ -537,6 +537,45 @@ def m23(cv, t, d):
             if u > k: break
             x = 470 + 310 * ss(u) - 60 * sin(u * 3.1); y = 1920 - 1060 * (1 - (1 - u) ** 2.0); cv.drawCircle(x, y, w * (1 - u) + 4, fill(GOLD, a * (.35 + .65 * max(0, sin(u * 16 - t * 7))), w * .35 + 2, True))
     cv.drawCircle(760, 850, 130 * k, fill(0xFFFFF3D0, .8 * k, 60, True)); [bird(cv, 160 + 260 * t + i * 80, 480 - 40 * t + abs(i - 1) * 40, .5, t * 8 + i, 0xFFFFFFFF, .95, 70) for i in range(3)]
+def uki(cv, x, y, s, ang, a=1.0):
+    """үкінің қауырсыны: теңбіл, жұмсақ ұшты"""
+    cv.save(); cv.translate(x, y); cv.rotate(ang); cv.scale(s, s)
+    p = skia.Path(); p.moveTo(0, 170); p.cubicTo(-70, 110, -86, -60, -8, -200); p.cubicTo(80, -80, 72, 100, 0, 170); p.close()
+    cv.drawPath(p, fill(0xFFFFC04D, .5 * a, 40, True)); g = fill(0xFFFFFFFF, a); g.setShader(skia.GradientShader.MakeLinear([(0, -200), (0, 170)], [alpha(0xFFFFF6DF, a), alpha(0xFFE9C68C, a), alpha(0xFFFFFFFF, a)])); cv.drawPath(p, g)
+    cv.save(); cv.clipPath(p, doAntiAlias=True)
+    for i in range(6):
+        for m in (-1, 1): q = skia.Path(); yy = -150 + i * 50; q.moveTo(0, yy + 26); q.quadTo(m * 34, yy + 8, m * 84, yy - 22); cv.drawPath(q, stroke(0xFF7A4A20, 13, .62 * a))
+    cv.restore(); cv.drawLine(0, 235, -4, -180, stroke(0xFF8A5A2A, 5, a)); [cv.drawLine(m * 3, 150 + j * 9, m * 30, 178 + j * 12, stroke(0xFFFFFFFF, 3, .8 * a)) for m in (-1, 1) for j in range(3)]; cv.restore()
+def muki(cv, t, d):
+    rays(cv, 540, 640, 1300, t, 20, .32)
+    for i in range(9): u = (t * .28 + i * .618) % 1; uki(cv, (i * 241) % 1000 + 40 + 60 * sin(t * 2 + i), -120 + 1500 * u, .3 + i % 3 * .08, 35 * sin(t * 2.4 + i * 2), .75 * sin(u * math.pi))
+    k = back(t / .5); [uki(cv, 540 + dx * k, 660 + dy, z * k, a0 * k + 5 * sin(t * 3 + a0)) for dx, dy, z, a0 in ((-120, 40, 1.05, -27), (120, 40, 1.05, 27), (0, 0, 1.35, 0))]
+    cv.drawCircle(540, 940, 30 * k, fill(0xFFB5202F)); cv.drawCircle(540, 940, 30 * k, stroke(GOLD, 6)); dust(cv, t * 2, 50)
+def mqanat(cv, t, d):
+    """жүректен жайылған алтын қанат"""
+    rays(cv, 540, 660, 1400, t, 22, .45 * ez(t * 2)); k = back(t / .7); fl = 5 * sin(t * 5)
+    for m in (-1, 1):
+        cv.save(); cv.translate(540 + m * 40, 700); cv.scale(m, 1); cv.rotate(fl)
+        for L, n, c in ((430, 9, 0xFFFFF3D6), (300, 8, 0xFFFFE09A), (185, 7, 0xFFFFC04D)):
+            for i in range(n):
+                cv.save(); cv.rotate((-74 + 92 * i / (n - 1)) * k + 40 * (1 - k)); l = L * (1 - .45 * i / (n - 1)) * (.3 + .7 * k); w = L * .085
+                q = skia.Path(); q.moveTo(0, -w * .5); q.cubicTo(l * .4, -w * 1.3, l * .85, -w, l, 0); q.cubicTo(l * .8, w * .9, l * .35, w, 0, w * .5); q.close(); cv.drawPath(q, fill(c, .96)); cv.drawPath(q, stroke(0xFFC98A2E, 2.5, .7)); cv.restore()
+        cv.restore()
+    p = heart(540, 700, 92 * k * (1 + .06 * sin(t * 9))); cv.drawPath(p, fill(0xFFFFB347, .7, 50, True)); cv.drawPath(p, fill(0xFFE8304A)); cv.drawPath(p, stroke(GOLD, 6)); dust(cv, t * 2, 60)
+def mtun(cv, t, d):
+    """түндегі шырағы жанған киіз үй"""
+    cv.drawCircle(540, 1000, 560, fill(0xFFFFA940, .38 * ez(t * 2) * (1 + .1 * sin(t * 4)), 160, True)); yurt(cv, 540, 1120, 1.25, .5 + t / .8, t)
+    for i in range(16): twinkle(cv, (i * 263) % W, 330 + (i * 151) % 420, 12 + i % 4 * 6, .5 + .5 * sin(t * 4 + i * 1.7))
+def mbaq(cv, t, d):
+    """шаңыраққа қонған бақ құсы"""
+    rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
+    for i in range(16): v = (t * .8 + i / 16) % 1; twinkle(cv, x + 150 * v + 50 * sin(i * 3), y + 40 * cos(i * 2) + 160 * v, 20 * (1 - v), 1 - v)
+def mqydyr(cv, t, d):
+    """жолға түскен нұр"""
+    rays(cv, 640, 1150, 1500, t, 20, .5 * ez(t * 2), a0=math.pi, a1=TAU); m24(cv, t, d)
+def mshapqan(cv, t, d): rays(cv, 470, 900, 1700, t * 1.5, 26, .5); [cv.drawCircle(1000 - ((i * 97) % 1000 + 420 * t) % 1000, 1080 - (i * 53) % 130, 40 + i % 4 * 18, fill(0xFFFFDFA0, .2, 26)) for i in range(16)]; dust(cv, t * 4, 80)
+
+
 def m24(cv, t, d):
     rays(cv, 540, 640, 1300, t, 22, .38 * cl(t * 1.5), 0xFFFFE6A8)
     for i in range(70):
