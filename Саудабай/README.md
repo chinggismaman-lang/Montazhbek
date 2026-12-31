@@ -3,4 +3,4 @@
 - `music.py` — төл әуен, 5 көңіл күйі: dukan, asygys, quanysh, sagat, estelik.
 - Қауіпсіз аймақ: маңызды мәтін y 130–1560 аралығында (TikTok батырмалары үшін).
 - Фото: Pexels 7451146 (үй), 23319072 (лифт).
-- 1-күн мақұлданды: ретi `matin.py voice` → `prep.py 1` → `render.sh 1 v1`. Дауыс: piper speaker 1 (жуан).
+- 1-күн мақұлданды: ретi `matin.py voice` → `prep.py 1` → `render.sh 1 v1`. Piper дауысы қабылданбады: жаңа дауыс файлы күтілуде.
