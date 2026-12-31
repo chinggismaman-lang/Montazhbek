@@ -370,6 +370,57 @@ def koshet(cv, x, y, h, k, t):
         cv.drawCircle(0, 0, s * .42, fill(0xFFFFC533)); cv.restore()
 
 
+def mkese(cv, t, d):
+    """оюлы кесе, ішіне сүт қатқан шай құйылады — қанағат белгісі"""
+    cv.drawRect(skia.Rect.MakeWH(W, H), fill(0xFF1A0508, .5)); cv.drawCircle(540, 700, 520, fill(GOLD, .4 * ez(t * 2), 130, True)); q = .85 + .15 * back(t / .4); cv.save(); cv.translate(540, 760); cv.scale(q, q); k = ez(t / .9)
+    cv.drawOval(skia.Rect.MakeLTRB(-400, 210, 400, 330), fill(0xFF000000, .5, 26))
+    def grad(c): g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-330, 0), (330, 0)], c)); return g
+    PO = [0xFFCFD6E6, 0xFFFFFFFF, 0xFFF4F6FB, 0xFFB4BED4]; cv.drawOval(skia.Rect.MakeLTRB(-380, 200, 380, 300), grad(PO)); cv.drawOval(skia.Rect.MakeLTRB(-372, 206, 372, 290), stroke(GOLD, 6)); cv.drawOval(skia.Rect.MakeLTRB(-190, 205, 190, 262), fill(0xFF8C97B0, .55, 10))
+    b = skia.Path(); b.moveTo(-320, -120); b.cubicTo(-310, 90, -190, 215, -110, 228); b.lineTo(-104, 252); b.quadTo(0, 272, 104, 252); b.lineTo(110, 228); b.cubicTo(190, 215, 310, 90, 320, -120); b.close(); cv.drawPath(b, grad(PO))
+    cv.save(); cv.clipPath(b, doAntiAlias=True); z = skia.Path(); z.moveTo(-330, -40); z.quadTo(0, 60, 330, -40); z.lineTo(300, 80); z.quadTo(0, 190, -300, 80); z.close(); cv.drawPath(z, fill(0xFF17408F))
+    for y0 in (-40, 80): e = skia.Path(); e.moveTo(-330, y0); e.quadTo(0, y0 + 105, 330, y0); cv.drawPath(e, stroke(GOLD, 8))
+    for i in range(-3, 4): cv.save(); cv.translate(i * 88, 66 - abs(i) ** 2 * 6); cv.rotate(-i * 5); cv.drawPath(horn(0, 0, 30), stroke(GOLD, 7)); cv.restore()
+    cv.restore(); cv.drawOval(skia.Rect.MakeLTRB(-320, -190, 320, -50), fill(0xFFE4E9F4)); cv.drawOval(skia.Rect.MakeLTRB(-320, -190, 320, -50), stroke(GOLD, 8))
+    a = skia.Path(); a.addOval(skia.Rect.MakeLTRB(-300, -180, 300, -58)); cv.save(); cv.clipPath(a, doAntiAlias=True); y = 40 * (1 - k); r = .8 + .2 * k; T = skia.Rect.MakeLTRB(-292 * r, -170 + y, 292 * r, -58 + y); cv.drawOval(T, fill(0xFFC27A45)); cv.drawOval(skia.Rect.MakeLTRB(-230 * r, -160 + y, 120, -92 + y), fill(0xFFDFA272, .7, 14))
+    for i in range(3): u = (t * 1.1 + i / 3) % 1; cv.drawOval(skia.Rect.MakeLTRB(-230 * u, -116 + y - 42 * u, 230 * u, -116 + y + 42 * u), stroke(0xFFFFE2C4, 4, (1 - u) * .8))
+    cv.restore()
+    if t < 1.0:   # құйылып жатқан шай
+        h = cl(t / .12); w = 13 * min(1, (1.0 - t) * 6); j = skia.Path(); j.moveTo(150, -900); j.quadTo(20, -620, 0, -900 + 784 * h); cv.drawPath(j, stroke(0xFFC9824C, w * 2)); cv.drawPath(j, stroke(0xFFF2C79B, w * .6)); [dot(cv, 46 * sin(i * 2.4 + t * 9), -122 - 60 * ((t * 3 + i / 7) % 1), 6, c=0xFFE0A06A) for i in range(7)] if h >= 1 else None
+    cv.restore(); steam(cv, t + 1, ez(t * 2), (430, 660), 600); dust(cv, t * 2, 50)
+
+
+def qarlygash(cv, x, y, s, f, ang=0, dr=1):
+    """қарлығаш: айыр құйрық, қызғылт тамақ"""
+    cv.save(); cv.translate(x, y); cv.scale(dr * s, s); cv.rotate(ang); u = sin(f); BL = 0xFF1B2A5C
+    for m in (-1, 1): p = skia.Path(); p.moveTo(-30, 2); p.quadTo(-90, m * 6 + 4, -165, m * 30 + 8); p.quadTo(-90, m * 16 + 8, -26, 12); p.close(); cv.drawPath(p, fill(0xFF15204A))
+    def wing(k, c): p = skia.Path(); p.moveTo(34, -8); p.cubicTo(30, -70 * k, -30, -130 * k, -112, -150 * k); p.cubicTo(-70, -84 * k, -44, -30 * k, -16, 2); p.close(); cv.drawPath(p, fill(c))
+    wing(.25 + .8 * u, 0xFF111A3E); b = skia.Path(); b.moveTo(-44, 6); b.cubicTo(-10, -26, 40, -30, 66, -22); b.cubicTo(88, -16, 88, 4, 70, 8); b.cubicTo(40, 28, -10, 28, -44, 6); b.close(); cv.drawPath(b, fill(BL)); cv.save(); cv.clipPath(b, doAntiAlias=True); cv.drawOval(skia.Rect.MakeLTRB(-50, 4, 70, 50), fill(0xFFFFF4E6)); cv.drawCircle(76, 6, 17, fill(0xFFC8502F)); cv.restore()
+    k = skia.Path(); k.moveTo(84, -10); k.lineTo(103, -3); k.lineTo(84, 2); k.close(); cv.drawPath(k, fill(0xFF26202A)); cv.drawCircle(68, -11, 4, fill(0xFFFFFFFF)); cv.drawCircle(69, -11, 2.6, fill(0xFF000000)); wing(.15 + .95 * u, 0xFF2B4288); cv.restore()
+
+
+def muya(cv, t, d):
+    """ата-ана парызы: ұясындағы балапандарына ұшып келген қарлығаштар"""
+    cv.drawRect(skia.Rect.MakeWH(W, H), fill(0xFF2A1808, .22)); rays(cv, 540, 200, 1600, t, 20, .5 * ez(t * 2)); cv.drawCircle(540, 760, 420, fill(GOLD, .45 * ez(t * 2), 120, True)); by = 1000
+    P = skia.Path(); P.moveTo(-40, by + 60); P.cubicTo(260, by + 10, 700, by + 70, 1120, by - 60); cv.drawPath(P, stroke(0xFF4A2D18, 44)); cv.drawPath(P, stroke(0xFF8A5B36, 14))
+    for i in range(12): x = 40 + i * 92; leaf(cv, x, by + 30 - (i % 2) * 16, 74, (-60, -120, 40)[i % 3] + 6 * sin(t * 3 + i), (0xFF6CB84A, 0xFFFFC94F, 0xFF8FD062)[i % 3])
+    for i in range(4):   # балапандар
+        x = 390 + i * 100; h = 12 * abs(sin(t * 9 + i * 1.3)); y = by - 150 - h - (14 if i in (1, 2) else 0); cv.drawOval(skia.Rect.MakeLTRB(x - 46, y - 30, x + 46, y + 110), fill(0xFF55618F)); cv.drawOval(skia.Rect.MakeLTRB(x - 30, y + 24, x + 30, y + 110), fill(0xFFFFEBD2)); cv.drawCircle(x, y - 8, 42, fill(0xFF3C4A80))
+        o = 12 + 16 * abs(sin(t * 9 + i * 1.3)); k = skia.Path(); k.moveTo(x - 24, y - 26); k.lineTo(x, y - 34 - o * 1.7); k.lineTo(x + 24, y - 26); k.quadTo(x, y - 4, x - 24, y - 26); cv.drawPath(k, fill(0xFFFFB52E)); q = skia.Path(); q.moveTo(x - 13, y - 26); q.lineTo(x, y - 30 - o); q.lineTo(x + 13, y - 26); q.quadTo(x, y - 14, x - 13, y - 26); cv.drawPath(q, fill(0xFFE2463B))
+        for m in (-1, 1): cv.drawCircle(x + m * 25, y - 6, 7, fill(0xFFFFFFFF)); cv.drawCircle(x + m * 25, y - 7, 4.5, fill(0xFF101010))
+    n = skia.Path(); n.moveTo(300, by - 95); n.quadTo(540, by - 20, 780, by - 95); n.cubicTo(760, by + 90, 640, by + 110, 540, by + 110); n.cubicTo(440, by + 110, 320, by + 90, 300, by - 95); n.close(); cv.drawPath(n, fill(0xFF000000, .4, 14)); cv.drawPath(n, fill(0xFF7A5230)); cv.save(); cv.clipPath(n, doAntiAlias=True); r = random.Random(3)
+    for i in range(90): x = r.uniform(280, 790); y = by + r.uniform(-95, 110); a = r.uniform(-.45, .45); L = r.uniform(60, 130); cv.drawLine(x - L, y - L * a, x + L, y + L * a, stroke((0xFFB98A55, 0xFF5B3A1F, 0xFFD9B27A, 0xFF8E6238)[i % 4], r.uniform(3, 7)))
+    cv.restore(); g = ez(t / .8); qarlygash(cv, 60 + 200 * g, 380 + 260 * g + 10 * sin(t * 8), 1.5, t * 15, 26); qarlygash(cv, 1080 - 210 * g, 250 + 260 * g + 10 * sin(t * 7), 1.35, t * 14 + 2, 24, -1); dust(cv, t * 2, 40)
+
+
+def melik(cv, t, d):
+    """елік портреті: айналасында ақ гүл желектері мен жұмсақ нұр, бетіне ештеңе түспейді"""
+    w = fill(0xFFFFA04A, .62); w.setBlendMode(skia.BlendMode.kSoftLight); cv.drawRect(skia.Rect.MakeWH(W, H), w); cv.drawCircle(860, 260, 520, fill(GOLD, .4, 160, True))
+    rays(cv, 900, 60, 1600, t, 20, .4 * ez(t * 2))
+    for i in range(26):
+        u = (t * .3 + i * .618) % 1; x = (i % 2) * 760 + (i * 97) % 320 + 30 * sin(t * 2 + i); cv.save(); cv.translate(x, -40 + 1950 * u); cv.rotate(t * 110 + i * 50); s = 13 + i % 3 * 5; cv.drawOval(skia.Rect.MakeLTRB(-s, -s * .55, s, s * .55), fill((0xFFFFFFFF, 0xFFFFDCE8)[i % 2], .95)); cv.restore()
+    dust(cv, t * 2, 50)
+
+
 def m12(cv, t, d):
     """бұлақ (фотода ағады) + гүлдеген көшет + ақ көгершіндер + мерекелік шам мен гүл шашу"""
     rays(cv, 640, 60, 1700, t * 1.4, 22, .5 * ez(t * 2.5)); P = [(a * 1.74, b * 1.74) for a, b in BP]
