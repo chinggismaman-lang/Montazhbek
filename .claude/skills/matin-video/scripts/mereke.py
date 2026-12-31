@@ -668,6 +668,18 @@ def text(cv, i, T, tl, d):
         y += sz * 1.28
 
 
+def badge(cv, T):
+    """күнделікті серия: күн мен апта күні видео бойы жоғарыда тұрады (бірінші сөйлемде сол жазу үлкен болып тұр)"""
+    P = ST["P"]
+    if "date" not in P: return
+    a = 1.0 if len(ST["st"]) < 2 else cl((T - ST["st"][1]) / .35)
+    if a <= 0: return
+    d, w = P["date"]; fo = skia.Font(ST["mf"], 50); x1, x2 = fo.measureText(d), fo.measureText(w); g = 64; L = x1 + g + x2; x = 540 - L / 2; y = 236
+    r = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x - 44, y - 48, x + L + 44, y + 48), 48, 48)
+    cv.drawRRect(r, fill(0xFF1A0A04, .3 * a, 16)); cv.drawRRect(r, fill(0xFF1A0A04, .66 * a)); cv.drawRRect(r, stroke(GOLD, 2.5, .9 * a))
+    cv.drawString(d, x, y + 18, fo, fill(0xFFFFFFFF, a)); cv.drawCircle(x + x1 + g / 2, y, 6, fill(GOLD, a)); cv.drawString(w, x + x1 + g, y + 18, fo, fill(0xFFFFD873, a))
+
+
 def frame(T):
     SH = ST["sh"]; n = max(k for k, x in enumerate(SH) if x[0] <= T); s, i, _, mo = SH[n]; e = SH[n + 1][0] if n + 1 < len(SH) else ST["dur"]; tl = T - s; f = bg(n, tl, e - s); ps = SH[n - 1][0] if n else 0
     new = n == 0 or SH[n - 1][1] != i; X_ = XF if new else .2; pm = SH[n - 1][3] if n else None
@@ -682,7 +694,7 @@ def frame(T):
     if tl < .12 and n: cv.saveLayerAlpha(None, int(255 * tl / .12)); mo(cv, tl, e - s); cv.restore()
     else: mo(cv, tl, e - s)
     dust(cv, T, 22, 8, .7)
-    text(cv, i, T, T - ST['st'][i], 0); sf.flushAndSubmit()
+    text(cv, i, T, T - ST['st'][i], 0); badge(cv, T); sf.flushAndSubmit()
     o = b[..., :3].astype(np.float32); k = min(1, T / .5) * cl((ST["dur"] - T) / .7)
     return (o * k).astype(np.uint8) if k < 1 else b[..., :3].copy()
 
