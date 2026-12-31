@@ -4,10 +4,9 @@
  "look": "mereke",
  "voice": {
   "engine": "elevenlabs",
-  "voice_id": "Wa1HorICOC58Tie62cWB",
-  "model": "eleven_v4",
-  "stability": 0.5,
-  "similarity": 0.75
+  "voice_id": "fDXfKqxEHiRSijqyeO06",
+  "model": "eleven_v3",
+  "stability": 0.5
  },
  "music_volume": 0.2,
  "scenes": [
