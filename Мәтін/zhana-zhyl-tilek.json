@@ -1,0 +1,264 @@
+{
+ "name": "zhana-zhyl-tilek",
+ "lang": "kk",
+ "voice": {
+  "engine": "file",
+  "file": "Бастапқы/zhana-zhyl-dauys.mp3"
+ },
+ "theme": {
+  "bg1": "#1A0508",
+  "bg2": "#4A0E14",
+  "accent": "#FFD27A"
+ },
+ "music": "music/әсерлі/shining-stars.mp3",
+ "music_volume": 0.2,
+ "scenes": [
+  {
+   "kind": "hook",
+   "text": "Мына бір тамаша тілекті өздеріңізге жолдаймын.",
+   "shot": "терезе алдындағы шам, сыртта қар",
+   "query": "candle window snow night"
+  },
+  {
+   "kind": "say",
+   "text": "Әрбір шаңырақтың төрінен орын алатын Жаңа жылдарыңызбен алдын ала құттықтаймын!",
+   "shot": "қарлы даладағы киіз үй, түн",
+   "query": "yurt winter snow"
+  },
+  {
+   "kind": "say",
+   "text": "Баршаңызға...",
+   "shot": "жұлдызды аспан",
+   "query": "starry sky winter mountains"
+  },
+  {
+   "kind": "say",
+   "text": "ырыс пен құт,",
+   "shot": "алтын бидай алқабы, күн",
+   "query": "golden wheat field sunset"
+  },
+  {
+   "kind": "say",
+   "text": "сезім менен сенім,",
+   "shot": "ұстасқан екі қол",
+   "query": "couple holding hands"
+  },
+  {
+   "kind": "say",
+   "text": "сабырлық пен сәттілік,",
+   "shot": "тынық тау көлі, таң",
+   "query": "calm mountain lake sunrise"
+  },
+  {
+   "kind": "say",
+   "text": "қуаныш пен бақыт,",
+   "shot": "күлген отбасы / бала",
+   "query": "happy child laughing snow"
+  },
+  {
+   "kind": "say",
+   "text": "денсаулық пен күш-жігер,",
+   "shot": "шыңға шыққан адам",
+   "query": "person mountain summit sunrise"
+  },
+  {
+   "kind": "say",
+   "text": "мереке мен береке,",
+   "shot": "мерекелік дастархан, шырша шамдары",
+   "query": "festive christmas table candles"
+  },
+  {
+   "kind": "say",
+   "text": "шаттық пен шарапат,",
+   "shot": "отшашу",
+   "query": "fireworks night"
+  },
+  {
+   "kind": "say",
+   "text": "мейірім мен махаббат,",
+   "shot": "ана мен сәби",
+   "query": "mother holding baby"
+  },
+  {
+   "kind": "say",
+   "text": "құрмет пен абырой,",
+   "shot": "ақсақалдың қолы / қарт пен немере",
+   "query": "grandfather grandchild"
+  },
+  {
+   "kind": "say",
+   "text": "игілік пен ізгілік,",
+   "shot": "шам ұстаған алақан",
+   "query": "hands holding candle"
+  },
+  {
+   "kind": "say",
+   "text": "ақ табыс пен байлық,",
+   "shot": "жылқы үйірі",
+   "query": "herd of horses steppe"
+  },
+  {
+   "kind": "say",
+   "text": "иман менен ибалылық...",
+   "shot": "мешіт, таңғы нұр",
+   "query": "mosque sunrise"
+  },
+  {
+   "kind": "say",
+   "text": "Құдайдың бұйыртқанына қанағатшылық тілеймін.",
+   "shot": "дастархандағы нан, жылы жарық",
+   "query": "fresh bread table"
+  },
+  {
+   "kind": "say",
+   "text": "Алла барлықтарыңызға екі дүниенің бақытын нәсіп етсін.",
+   "shot": "бұлт арасынан түскен нұр",
+   "query": "sun rays through clouds"
+  },
+  {
+   "kind": "say",
+   "text": "Шаңырақтарыңыз шаңыраққа жалғасып,",
+   "shot": "киіз үйдің шаңырағы ішінен",
+   "query": "yurt interior roof shanyrak"
+  },
+  {
+   "kind": "say",
+   "text": "өрісіңіз кеңейе берсін.",
+   "shot": "кең дала, мал өрісі",
+   "query": "steppe sheep grazing Kazakhstan"
+  },
+  {
+   "kind": "say",
+   "text": "Ата-аналық парыздарыңыз алдыңыздан еселеп қайтып,",
+   "shot": "ата-ана мен бала қол ұстасып",
+   "query": "parents child walking sunset"
+  },
+  {
+   "kind": "say",
+   "text": "мәуелі ағаштай жемісті болыңыздар.",
+   "shot": "алмалы ағаш",
+   "query": "apple tree fruits"
+  },
+  {
+   "kind": "say",
+   "text": "Ұлдарыңыз мойны талмайтын алып қырандай болсын.",
+   "shot": "самғаған бүркіт",
+   "query": "golden eagle flying"
+  },
+  {
+   "kind": "say",
+   "text": "Қыздарыңыз періштедей пәк, еліктей нәзік болсын.",
+   "shot": "қардағы елік",
+   "query": "roe deer snow"
+  },
+  {
+   "kind": "say",
+   "text": "Жолыңызды Қыдыр мен Пір Бекет қолдап,",
+   "shot": "таудағы жол, нұр",
+   "query": "road mountains sunrise"
+  },
+  {
+   "kind": "say",
+   "text": "тілегендеріңізді Алла Тағала қабыл қылсын.",
+   "shot": "дұға еткен алақан",
+   "query": "hands prayer dua"
+  },
+  {
+   "kind": "say",
+   "text": "Дастархандарыңыз ас мәзіріне,",
+   "shot": "толы дастархан, бауырсақ",
+   "query": "baursak table food"
+  },
+  {
+   "kind": "say",
+   "text": "жүректеріңіз шешімнің әділіне толсын.",
+   "shot": "жылы жарық ұстаған қолдар",
+   "query": "hands warm light heart"
+  },
+  {
+   "kind": "say",
+   "text": "Жаңа жылдарыңыз құтты болсын!",
+   "shot": "қала үстіндегі отшашу",
+   "query": "fireworks city new year"
+  },
+  {
+   "kind": "say",
+   "text": "Қой үстіне бозторғай жұмыртқалаған жыл болсын!",
+   "shot": "жайлаудағы қой, бозторғай",
+   "query": "sheep meadow sunrise"
+  }
+ ],
+ "look": "mereke",
+ "sounds": [
+  {
+   "id": "shimmer-long-soft",
+   "t": 0.3,
+   "vol": 0.7
+  },
+  {
+   "id": "shimmer-medium-sparkle",
+   "t": 4.6,
+   "vol": 0.5
+  },
+  {
+   "id": "shimmer-long-sparkle",
+   "t": 9.2,
+   "vol": 0.6
+  },
+  {
+   "id": "celebration-popper",
+   "t": 15.15,
+   "vol": 0.5
+  },
+  {
+   "id": "shimmer-short-bright",
+   "t": 18.7,
+   "vol": 0.45
+  },
+  {
+   "id": "celebration-fireworks",
+   "t": 20.3,
+   "vol": 0.55
+  },
+  {
+   "id": "money-coin-spin",
+   "t": 26.9,
+   "vol": 0.4
+  },
+  {
+   "id": "shimmer-medium-soft",
+   "t": 28.5,
+   "vol": 0.5
+  },
+  {
+   "id": "shimmer-long-soft",
+   "t": 37.8,
+   "vol": 0.45
+  },
+  {
+   "id": "whoosh-medium-soft",
+   "t": 47.3,
+   "vol": 0.55
+  },
+  {
+   "id": "shimmer-long-soft",
+   "t": 57.2,
+   "vol": 0.5
+  },
+  {
+   "id": "celebration-fireworks",
+   "t": 65.1,
+   "vol": 0.9
+  },
+  {
+   "id": "shimmer-medium-bright",
+   "t": 70.7,
+   "vol": 0.7
+  },
+  {
+   "id": "celebration-fireworks",
+   "t": 71.6,
+   "vol": 0.8
+  }
+ ]
+}
