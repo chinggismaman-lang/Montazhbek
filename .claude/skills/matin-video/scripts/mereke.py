@@ -421,6 +421,51 @@ def melik(cv, t, d):
     dust(cv, t * 2, 50)
 
 
+def mdawn(cv, t, d):
+    """таң: тау артынан күн көтеріледі, құстар ұшады"""
+    y = 1050 - 600 * ez(t / 1.5); cv.drawRect(skia.Rect.MakeWH(W, H), fill(0xFF7A3A12, .28)); rays(cv, 540, y, 1700, t * 1.6, 24, .6 * ez(t * 1.5)); cv.drawCircle(540, y, 430, fill(0xFFFFB347, .5, 120, True)); cv.drawCircle(540, y, 250, fill(0xFFFFD98A, .75, 40)); snow(cv, t, 50, .6); ornband(cv, t / 1.1); dust(cv, t * 2, 50)
+    for i in range(5): bird(cv, -260 + 300 * t + i * 80, 640 - 60 * t - abs(i - 2) * 50, .5, t * 9 + i, 0xFF2A1408, .95, 65)
+
+
+def mnur(cv, t, d):
+    """мешіт үстіндегі нұр мен көгершіндер"""
+    rays(cv, 640, 200, 1700, t * 1.4, 24, .5 * ez(t * 2)); dust(cv, t * 2, 60)
+    for x, y, s, vx, vy, dr, ph in ((-60, 860, 1.25, 330, -170, 1, 0), (1130, 620, .95, -260, -90, -1, 2), (-160, 560, .75, 300, -60, 1, 4)): dove(cv, x + vx * t, y + vy * t, s, t * 13 + ph, dr, -16)
+
+
+def mshar(cv, t, d):
+    """бала қуанышы: кемпірқосақ үстінде шарлар көтеріледі"""
+    rays(cv, 200, 60, 1600, t, 18, .3); C = (0xFFFF4D6D, 0xFFFFC93C, 0xFF2EC4F1, 0xFF7BD66B, 0xFFB07CFF, 0xFFFF8A3D)
+    for i in range(13):
+        s = 62 + (i * 37) % 40; x = 70 + (i * 311) % 940 + 24 * sin(t * 2 + i); y = 1250 + (i * 197) % 760 - (560 + s * 3) * t; c = C[i % 6]; p = skia.Path(); p.moveTo(x, y + s * 1.2); p.cubicTo(x + 26, y + s * 1.9, x - 26, y + s * 2.6, x + 8, y + s * 3.3); cv.drawPath(p, stroke(0xFFFFFFFF, 3, .75))
+        q = skia.Path(); q.moveTo(x, y + s * 1.25); q.cubicTo(x - s * 1.25, y + s * .4, x - s, y - s, x, y - s); q.cubicTo(x + s, y - s, x + s * 1.25, y + s * .4, x, y + s * 1.25); g = fill(0xFFFFFFFF); k = lambda m: 0xFF000000 | sum(min(255, int(((c >> h) & 255) * m)) << h for h in (0, 8, 16)); g.setShader(skia.GradientShader.MakeRadial((x - s * .35, y - s * .4), s * 1.9, [k(1.3), c, k(.62)])); cv.drawPath(q, g); cv.save(); cv.translate(x - s * .4, y - s * .45); cv.rotate(-35); cv.drawOval(skia.Rect.MakeLTRB(-s * .13, -s * .28, s * .13, s * .28), fill(0xFFFFFFFF, .75)); cv.restore()
+        h = skia.Path(); h.moveTo(x, y + s * 1.2); h.lineTo(x - 11, y + s * 1.2 + 16); h.lineTo(x + 11, y + s * 1.2 + 16); h.close(); cv.drawPath(h, fill(c))
+
+
+def mqazan(cv, t, d):
+    """қазан: астында от, үстінде бу"""
+    q = .88 + .12 * back(t / .35); cv.drawCircle(540, 1010, 480, fill(0xFFFF8A2B, .5, 130, True)); cv.save(); cv.translate(540, 780); cv.scale(q, q)
+    for i in range(15):   # жалын
+        x = -230 + i * 33; h = 130 + 60 * sin(t * 14 + i * 1.9) + 40 * (1 - abs(i - 7) / 7); w = 34; b = 330
+        for z, c in ((1, 0xFFFF6A1F), (.66, 0xFFFFA62B), (.36, 0xFFFFF0A8)): p = skia.Path(); p.moveTo(x - w * z, b); p.cubicTo(x - w * z, b - h * z * .5, x - 6, b - h * z * .7, x + 8 * sin(t * 11 + i), b - h * z); p.cubicTo(x + 10, b - h * z * .6, x + w * z, b - h * z * .4, x + w * z, b); p.close(); cv.drawPath(p, fill(c, .9))
+    for m in (-1, 1): cv.drawLine(m * 220, 120, m * 285, 350, stroke(0xFF17130F, 22)); cv.save(); cv.translate(m * 20, 345); cv.rotate(m * 9); cv.drawRoundRect(skia.Rect.MakeLTRB(-250, -18, 250, 18), 16, 16, fill((0xFF5B3418, 0xFF7A4A24)[m > 0])); cv.restore()
+    b = skia.Path(); b.moveTo(-310, -90); b.cubicTo(-300, 130, -150, 235, 0, 235); b.cubicTo(150, 235, 300, 130, 310, -90); b.close(); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-310, 0), (310, 0)], [0xFF14110F, 0xFF5A524B, 0xFF2A2521, 0xFF0C0A09], [0, .3, .65, 1])); cv.drawPath(b, g)
+    for m in (-1, 1): e = skia.Path(); e.addOval(skia.Rect.MakeLTRB(m * 318 - 42, -62, m * 318 + 42, 14)); cv.drawPath(e, stroke(0xFF2A2521, 17))
+    cv.save(); cv.clipPath(b, doAntiAlias=True); [glow(cv, horn(i * 105, 30 - abs(i) * 8, 34), 6, t / .5) for i in range(-2, 3)]; cv.restore()
+    cv.drawOval(skia.Rect.MakeLTRB(-325, -140, 325, -42), fill(0xFF3B342E)); cv.drawOval(skia.Rect.MakeLTRB(-325, -140, 325, -42), stroke(0xFF8A7C6D, 7)); cv.drawOval(skia.Rect.MakeLTRB(-292, -126, 292, -54), fill(0xFFD9963F)); cv.save(); a = skia.Path(); a.addOval(skia.Rect.MakeLTRB(-292, -126, 292, -54)); cv.clipPath(a, doAntiAlias=True)
+    for i in range(16): x = -260 + (i * 137) % 520; y = -112 + (i * 29) % 48; u = abs(sin(t * 5 + i * 1.7)); cv.drawCircle(x, y, 9 + 13 * u, fill(0xFFFFE0A0, .75)); cv.drawCircle(x, y, 9 + 13 * u, stroke(0xFFFFFFFF, 2, .5))
+    cv.restore(); cv.restore(); steam(cv, t + 1, ez(t * 3), (370, 540, 710), 690)
+    for i in range(24): u = (t * .8 + i * .618) % 1; dot(cv, 540 + 330 * sin(i * 2.4) + 30 * sin(t * 5 + i), 1080 - 720 * u, 4, c=0xFFFFB347, a=1 - u)
+
+
+def mshyq(cv, t, d):
+    """үміт: алдынан таң атады"""
+    y = 1120 - 480 * ez(t / 1.2); rays(cv, 540, y, 1700, t * 1.6, 26, .55 * ez(t * 2)); cv.drawCircle(540, y, 330, fill(0xFFFFC26B, .55, 90, True)); cv.drawCircle(540, y, 170, fill(0xFFFFF0C4, .95, 14)); [bird(cv, 160 + i * 125 + 90 * t, 720 - 190 * t - abs(i - 3) * 60, .6, t * 9 + i, 0xFF2A1408, .95, 25) for i in range(7)]; dust(cv, t * 2, 60)
+
+
+def mend(cv, t, d): mnur(cv, t * .8, d); ornband(cv, t / 1.0); fireworks(cv, t + .3, .3, 260, 700, seed=6)
+
+
 def m12(cv, t, d):
     """бұлақ (фотода ағады) + гүлдеген көшет + ақ көгершіндер + мерекелік шам мен гүл шашу"""
     rays(cv, 640, 60, 1700, t * 1.4, 22, .5 * ez(t * 2.5)); P = [(a * 1.74, b * 1.74) for a, b in BP]
@@ -533,7 +578,7 @@ def photo19():
 def init(plan):
     cv2.setNumThreads(1)
     P = json.load(open(plan, encoding="utf-8")); T = json.load(open(os.path.join(ROOT, ".matin", P["name"], "timeline.json")))
-    ST.update(P=P, dir=os.path.join(os.path.dirname(os.path.abspath(plan)), P["name"]), pf=tf("playfair.ttf", 800), mf=tf("mont.ttf", 700))
+    ST.update(P=P, dir=os.path.join(os.path.dirname(os.path.abspath(plan)), P["name"]), pf=tf("playfair.ttf", 800), mf=skia.Typeface.MakeFromFile(os.path.join(FD, "mont-bold.ttf")))
     S = T["scenes"]; st = [max(0, s["s"] - .16) for s in S] + [P.get("end_card", T["dur"] + .3)]; st[0] = 0
     for i, x in enumerate(S):
         for w in x['words']: w['s'] = min(w['s'], st[i + 1] - .5)
@@ -550,7 +595,7 @@ def init(plan):
 def loadimg(i):
     if i not in ST["im"]:
         if len(ST["im"]) > 3: ST["im"].pop(next(iter(ST["im"])))
-        f = os.path.join(ST["dir"], i); d = cv2.imread(f + "d.png", 0); d = cv2.resize(d, (1240, 2200), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+        f = os.path.join(ST["dir"], i); f = f if os.path.exists(f + ".jpg") else os.path.join(os.path.dirname(ST["dir"]), ST["P"].get("assets", ""), i); d = cv2.imread(f + "d.png", 0); d = cv2.resize(d, (1240, 2200), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
         ST["im"][i] = (cv2.imread(f + ".jpg"), d)
     return ST["im"][i]
 
@@ -584,13 +629,23 @@ def txt(cv, s, x, y, font, k, gold, shine=None, a=1.0):
 
 
 def text(cv, i, T, tl, d):
+    P = ST["P"]
+    if i == 0 and "date" in P:      # күнделікті серия: күн мен апта күні
+        a, b = P["date"]; cv.drawOval(skia.Rect.MakeLTRB(-60, 640, 1140, 1330), fill(0xFF2A0E04, .62 * cl(tl * 3), 90))
+        for s, y, z, t0, g in (("Бүгін", 760, 84, 0, False), (a, 960, 190, .22, True), (b, 1230, 280, .62, True)):
+            f = skia.Font(ST["mf" if s[0].isdigit() else "pf"], z); w = f.measureText(s); f.setSize(min(z, z * (860 if s[0].isdigit() else 940) / w)); w = f.measureText(s); cv.drawString(s, 540 - w / 2, y + 6, f, fill(0xFF1A0A02, .75 * cl((tl - t0) / .3), 16)); txt(cv, s, 540 - w / 2, y, f, (tl - t0) / .4, g, (tl - t0 - .3) / 1.0)
+        return
+    if i == len(ST["S"]) and "end" in P:
+        y = 1190
+        for j, (s, z, g) in enumerate(P["end"]): f = skia.Font(ST["mf" if s[0].isdigit() else "pf"], z * (.8 if s[0].isdigit() else 1)); w = f.measureText(s); y += z * 1.25 + (20 if j == 2 else 0); cv.drawString(s, 540 - w / 2, y + 5, f, fill(0xFF000000, .7 * cl(tl - j * .25), 14)); txt(cv, s, 540 - w / 2, y, f, (tl - j * .25) / .5, g, tl / 1.3 - .4)
+        return
     if i == 29:
         k = tl / .7; f = skia.Font(ST["pf"], 250); w = f.measureText("2027"); txt(cv, "2027", 540 - w / 2, 1130, f, k, True, tl / 1.3 - .5)
         f = skia.Font(ST["pf"], 88)
         for j, s in enumerate(("Жаңа жылдарыңыз", "құтты болсын!")): w = f.measureText(s); txt(cv, s, 540 - w / 2, 1290 + j * 108, f, (tl - .35 - j * .2) / .5, j == 1, tl / 1.3 - .9)
         f = skia.Font(ST["pf"], 54); s = "Жақындарыңызға жолдаңыз"; w = f.measureText(s); txt(cv, s, 540 - w / 2, 1560, f, (tl - 1.1) / .5, False); cv.drawPath(heart(540, 1625, 20 * (1 + .15 * sin(tl * 7))), fill(0xFFFF5A72, cl(tl * 2 - 2.4))); return
     W_ = ST["S"][i]["words"]
-    if i in PAIR:
+    if i in P.get("pair", PAIR):
         ws = [(w["w"].strip(",.… "), w["s"]) for w in W_]; j = next(n for n, w in enumerate(ws) if w[0] in ("пен", "мен", "менен"))
         L = [" ".join(w[0] for w in ws[:j]).upper(), ws[j][0], " ".join(w[0] for w in ws[j + 1:]).upper()]; t0 = [ws[0][1], ws[j][1], ws[j + 1][1]]
         y = 1330
@@ -605,11 +660,11 @@ def text(cv, i, T, tl, d):
         ww = f.measureText(w["w"])
         if L[-1] and cw + sp + ww > 900: L.append([]); cw = 0
         cw += ww + (sp if L[-1] else 0); L[-1].append((w, ww))
-    y = (1540 if i == 17 else 1440) - (len(L) - 1) * sz * .6
+    y = (1540 if i == 17 and "end" not in P else 1440) - (len(L) - 1) * sz * .6
     for row in L:
         x = 540 - (sum(r[1] for r in row) + sp * (len(row) - 1)) / 2
         for w, ww in row:
-            key = w["w"].strip(",!") in KEY or w["w"] in KEY; txt(cv, w["w"], x, y, f, (T - w["s"] + .1) / .3, key, (T - w["s"] - .1) / .7 if key else None); x += ww + sp
+            K = P.get("keys", KEY); key = w["w"].strip(",.!") in K or w["w"] in K; txt(cv, w["w"], x, y, f, (T - w["s"] + .1) / .3, key, (T - w["s"] - .1) / .7 if key else None); x += ww + sp
         y += sz * 1.28
 
 
@@ -654,6 +709,7 @@ def cover(P, o):
     b = np.ascontiguousarray(np.dstack([im.astype(np.uint8), np.full((H, W), 255, np.uint8)])); sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kBGRA_8888_ColorType, skia.kPremul_AlphaType), b, W * 4); cv = sf.getCanvas()
     fireworks(cv, 1.3, .22, 200, 800, seed=2); ornband(cv, 1); dust(cv, 3, 70)
     def line(s, y, z, gold):
+        y -= P["cover"].get("up", 0)
         fo = skia.Font(ST["pf"], z); w = fo.measureText(s)
         if w > 900: fo = skia.Font(ST["pf"], z * 900 / w); w = 900
         cv.drawString(s, 540 - w / 2, y + 6, fo, fill(0xFF000000, .8, 14)); txt(cv, s, 540 - w / 2, y, fo, 1, gold)
