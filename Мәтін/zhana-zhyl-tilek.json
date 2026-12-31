@@ -3,7 +3,7 @@
  "lang": "kk",
  "voice": {
   "engine": "file",
-  "file": "Бастапқы/zhana-zhyl-dauys.mp3"
+  "file": "Бастапқы/zhana-zhyl-dauys_v3.mp3"
  },
  "theme": {
   "bg1": "#1A0508",
@@ -21,7 +21,7 @@
   },
   {
    "kind": "say",
-   "text": "Әрбір шаңырақтың төрінен орын алатын Жаңа жылдарыңызбен алдын ала құттықтаймын!",
+   "text": "Әрбір шаңырақтың төрінен орын алатын Жаңа жылдарыңызбен құттықтаймын!",
    "shot": "қарлы даладағы киіз үй, түн",
    "query": "yurt winter snow"
   },
@@ -202,62 +202,62 @@
   },
   {
    "id": "shimmer-long-sparkle",
-   "t": 9.2,
+   "t": 8.64,
    "vol": 0.6
   },
   {
    "id": "celebration-popper",
-   "t": 15.15,
+   "t": 14.6,
    "vol": 0.5
   },
   {
    "id": "shimmer-short-bright",
-   "t": 18.7,
+   "t": 18.14,
    "vol": 0.45
   },
   {
    "id": "celebration-fireworks",
-   "t": 20.3,
+   "t": 19.75,
    "vol": 0.55
   },
   {
    "id": "money-coin-spin",
-   "t": 26.9,
+   "t": 26.34,
    "vol": 0.4
   },
   {
    "id": "shimmer-medium-soft",
-   "t": 28.5,
+   "t": 27.95,
    "vol": 0.5
   },
   {
    "id": "shimmer-long-soft",
-   "t": 37.8,
+   "t": 37.24,
    "vol": 0.45
   },
   {
    "id": "whoosh-medium-soft",
-   "t": 47.3,
+   "t": 46.74,
    "vol": 0.55
   },
   {
    "id": "shimmer-long-soft",
-   "t": 57.2,
+   "t": 56.65,
    "vol": 0.5
   },
   {
    "id": "celebration-fireworks",
-   "t": 65.1,
+   "t": 64.54,
    "vol": 0.9
   },
   {
    "id": "shimmer-medium-bright",
-   "t": 70.7,
+   "t": 70.14,
    "vol": 0.7
   },
   {
    "id": "celebration-fireworks",
-   "t": 71.6,
+   "t": 71.04,
    "vol": 0.8
   }
  ],
@@ -559,5 +559,7 @@
    "ТІЛЕК"
   ],
   "sub": "Сізге және отбасыңызға"
- }
+ },
+ "end_card": 70.04,
+ "dur": 74.44
 }

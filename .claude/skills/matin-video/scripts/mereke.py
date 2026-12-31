@@ -534,14 +534,14 @@ def init(plan):
     cv2.setNumThreads(1)
     P = json.load(open(plan, encoding="utf-8")); T = json.load(open(os.path.join(ROOT, ".matin", P["name"], "timeline.json")))
     ST.update(P=P, dir=os.path.join(os.path.dirname(os.path.abspath(plan)), P["name"]), pf=tf("playfair.ttf", 800), mf=tf("mont.ttf", 700))
-    S = T["scenes"]; st = [max(0, s["s"] - .16) for s in S] + [70.6]; st[0] = 0
+    S = T["scenes"]; st = [max(0, s["s"] - .16) for s in S] + [P.get("end_card", T["dur"] + .3)]; st[0] = 0
     for i, x in enumerate(S):
         for w in x['words']: w['s'] = min(w['s'], st[i + 1] - .5)
     sh = []
     for i, im, m, w in P["shots"]:
         x = st[i] if w == 0 else (st[i] + 2.2 if w == 99 else S[i]["words"][w]["s"] - .08)
         sh.append((x, i, im, globals()[m]))
-    ST.update(S=S, st=st, dur=75.0, im={}, sh=sh)
+    ST.update(S=S, st=st, dur=P.get("dur", T["dur"] + 4.7), im={}, sh=sh)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); ST["xy"] = (xx, yy)
     v = 1 - .32 * np.clip(np.hypot((xx - 540) / 800, (yy - 860) / 1250) - .55, 0, 1); s = 1 - .6 * np.clip((yy - 1020) / 420, 0, 1) ** 1.2
     ST["vig"] = (v * s)[..., None].astype(np.float32)
