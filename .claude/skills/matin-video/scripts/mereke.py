@@ -319,12 +319,66 @@ def m4b(cv, t, d):
     glow(cv, horn(540, 660, s * .28), 8, cl(t * 1.6 - .3)); [cv.drawPath(heart(540 + 460 * sin(i * 2.4), 1250 - 1150 * ((t * .7 + i / 14) % 1), 14 + i % 4 * 6), fill(0xFFFFB3C0, .9 * (1 - (t * .7 + i / 14) % 1))) for i in range(14)]
 def mram(cv, t, d): rays(cv, 540, 200, 1500, t, 18, .3); ornband(cv, t / .7); dust(cv, t * 2, 44); m22b(cv, t, d) if False else None
 def mconf(cv, t, d): fireworks(cv, t + .5, .22, 220, 900, seed=4); m6(cv, t + .5, d)
+BP = [(110, 300), (62, 370), (110, 435), (200, 470), (300, 520), (380, 580), (440, 660), (480, 730), (505, 800)]   # бұлақтың арнасы (620x1100)
+def bulaq(im, t):
+    """фотодағы суды шынымен ағызады: арна бойымен екі фазалы ағын"""
+    if "bq" not in ST:
+        q = cv2.resize(im, (620, 1100), interpolation=cv2.INTER_AREA); P = np.array(BP, np.float32); yy, xx = np.mgrid[0:1100, 0:620].astype(np.float32); W0 = np.zeros((1100, 620), np.float32); fx = W0.copy(); fy = W0.copy()
+        for (x0, y0), (x1, y1) in zip(P[:-1], P[1:]):
+            L = math.hypot(x1 - x0, y1 - y0); k = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / L ** 2, 0, 1); r = np.hypot(xx - x0 - k * (x1 - x0), yy - y0 - k * (y1 - y0)); g = np.exp(-(r / 45) ** 2) + 1e-9; W0 += g; fx += g * (x1 - x0) / L; fy += g * (y1 - y0) / L
+        lo = q.min(2).astype(np.float32); m = np.clip((cv2.GaussianBlur(lo, (0, 0), 3) - 105) / 50, 0, 1) * np.clip(W0 * 3 - .5, 0, 1); m = cv2.GaussianBlur(m, (0, 0), 2)
+        ST["bq"] = [cv2.resize(v, (1240, 2200)) for v in (fx / W0, fy / W0, m)] + [np.mgrid[0:2200, 0:1240].astype(np.float32)]
+    fx, fy, m, (yy, xx) = ST["bq"]; o = 0
+    for ph in (0, .5):
+        u = (t * 1.5 + ph) % 1; D = 85 * (u - .5) * m; o = o + cv2.remap(im, xx - fx * D, yy - fy * D, cv2.INTER_LINEAR).astype(np.float32) * (1 - abs(2 * u - 1))
+    m = m[..., None]; return np.clip(im * (1 - m) + (o * 1.06) * m, 0, 255).astype(np.uint8)
+
+
+def dove(cv, x, y, s, f, dr=1, ang=0):
+    """ақ көгершін (қырынан): құйрығы жайылған, қанаты қағады"""
+    cv.save(); cv.translate(x, y); cv.scale(dr * s, s); cv.rotate(ang); u = sin(f)
+    def wing(k, c):
+        p = skia.Path(); p.moveTo(24, -6); ty = -118 * k; p.cubicTo(14, ty * .55, -10, ty * .95, -52, ty)
+        for i in range(5): v = i / 4; p.quadTo(-58 + 12 * v, ty * (.8 - .72 * v), -44 + 20 * v, ty * (.74 - .7 * v))
+        p.close(); cv.drawPath(p, fill(c)); [cv.drawLine(4 - i * 6, -8, -40 + i * 5, ty * (.86 - i * .2), stroke(0xFFB9C6DA, 1.6, .7)) for i in range(4)]
+    wing(.35 + .75 * u, 0xFFD5DEEC)
+    q = skia.Path(); q.moveTo(-34, 0)
+    for i in range(5): q.lineTo(-104 + abs(i - 2) * 5, -20 + i * 11); q.lineTo(-94, -14 + i * 11) if i < 4 else None
+    q.lineTo(-30, 12); q.close(); cv.drawPath(q, fill(0xFFEFF3FA)); b = skia.Path(); b.moveTo(-46, 4); b.cubicTo(-20, -24, 26, -26, 46, -30); b.cubicTo(62, -46, 84, -36, 80, -20); b.cubicTo(66, 24, 0, 34, -46, 4); b.close(); cv.drawPath(b, fill(0xFFFFFFFF))
+    k = skia.Path(); k.moveTo(79, -30); k.lineTo(96, -22); k.lineTo(78, -18); k.close(); cv.drawPath(k, fill(0xFFE59A4A)); cv.drawCircle(69, -29, 3, fill(0xFF26202A)); wing(.2 + .95 * u, 0xFFFFFFFF); cv.restore()
+
+
+def koshet(cv, x, y, h, k, t):
+    """жерден өсіп шығып, гүлдейтін көшет"""
+    R = random.Random(5); T = []
+    def br(x, y, a, L, dep, k0):
+        g = ez((k - k0) / .3)
+        if g <= 0: return
+        a2 = a + .025 * sin(t * 2.2 + dep); x1, y1 = x + L * g * cos(a2), y + L * g * sin(a2); p = skia.Path(); p.moveTo(x, y); p.quadTo((x + x1) / 2 + 6, (y + y1) / 2, x1, y1); cv.drawPath(p, stroke(0xFF6B4426, max(3, 22 * .62 ** dep))); cv.drawPath(p, stroke(0xFFB07A48, max(1, 7 * .6 ** dep)))
+        if dep >= 2: T.append((x1, y1, k0 + .2)); T.append(((x + x1) / 2, (y + y1) / 2, k0 + .22))
+        if dep < 4: [br(x1, y1, a + da + R.uniform(-.1, .1), L * R.uniform(.68, .8), dep + 1, k0 + .13) for da in ((-.5, .05, .52) if dep < 2 else (-.42, .42))]
+    br(x, y, -math.pi / 2, h * .32, 0, 0)
+    for i, (a, b, k0) in enumerate(T):
+        g = back((k - k0) / .25) if k > k0 else 0
+        if g <= 0: continue
+        for j in range(2): leaf(cv, a, b, 30 * g, i * 67 + j * 170, (0xFF6CC04A, 0xFF9ADB62)[j])
+    for i, (a, b, k0) in enumerate(T):
+        g = back((k - k0 - .08) / .25) if k > k0 + .08 else 0
+        if g <= 0 or i % 3 == 0: continue
+        cv.save(); cv.translate(a, b); cv.rotate(i * 31 + 6 * sin(t * 3 + i)); s = (11 + i % 3 * 2.5) * g
+        for j in range(5): cv.save(); cv.rotate(j * 72); cv.drawOval(skia.Rect.MakeLTRB(-s * .62, -s * 1.75, s * .62, -s * .1), fill((0xFFFFE3EC, 0xFFFFC2D6)[i % 2])); cv.restore()
+        cv.drawCircle(0, 0, s * .42, fill(0xFFFFC533)); cv.restore()
+
+
 def m12(cv, t, d):
-    for i in range(4):
-        u = (t * .5 + i / 4) % 1; cv.drawCircle(700, 560, 90 + 760 * u, stroke(GOLD, 6, .55 * (1 - u) * cl(t * 3), 5, True))
-    rays(cv, 700, 560, 1000, t, 16, .28 * cl(t * 2))
-    for i in range(46):
-        u = (t * .45 + (i * .618) % 1) % 1; dot(cv, 700 + (120 + 520 * u) * sin(i * 2.4 + u * 1.5), 620 - 640 * u + 200 * sin(i), 3 + 4 * (i % 3) / 2, a=(1 - u) * cl(t * 3))
+    """бұлақ (фотода ағады) + гүлдеген көшет + ақ көгершіндер + мерекелік шам мен гүл шашу"""
+    rays(cv, 640, 60, 1700, t * 1.4, 22, .5 * ez(t * 2.5)); P = [(a * 1.74, b * 1.74) for a, b in BP]
+    for i in range(26):
+        u = (t * .55 + i * .618) % 1 * 7.98; j = int(u); a, b = P[j], P[j + 1]; r = random.Random(i); twinkle(cv, a[0] + (b[0] - a[0]) * (u - j) + r.uniform(-45, 45), a[1] + (b[1] - a[1]) * (u - j) + r.uniform(-14, 14), 15 + i % 4 * 7, max(0, sin(t * 7 + i * 2)))
+    cv.drawOval(skia.Rect.MakeLTRB(20, 420, 600, 1000), fill(GOLD, .4 * ez(t * 2), 90, True)); koshet(cv, 300, 1100, 620, .12 + t / 1.05, t); garland(cv, t + 2, 1)
+    for x, y, s, vx, vy, dr, an, ph in ((640, 800, 1.5, 130, -130, 1, -20, 0), (1010, 470, 1.0, -110, -40, -1, -12, 2), (560, 480, .8, 60, -50, 1, -10, 4)): dove(cv, x + vx * t, y + vy * t, s, t * 13 + ph, dr, an)
+    for i in range(34):
+        u = (t * .32 + i * .618) % 1; cv.save(); cv.translate((i * 197) % W + 60 * sin(t * 2 + i), -40 + 1900 * u); cv.rotate(t * 130 + i * 50); s = 11 + i % 3 * 4; cv.drawOval(skia.Rect.MakeLTRB(-s, -s * .55, s, s * .55), fill((0xFFFFD0DF, 0xFFFFE9A8, 0xFFFFFFFF)[i % 3], .95)); cv.restore()
 def m13(cv, t, d):
     rays(cv, 540, 780, 1100, t, 16, .3)
     for i in range(34):
@@ -457,6 +511,7 @@ def bg(n, t, d):
     X = 620 + (xx - 540) * z; Y = 1100 + (yy - 960) * z; D = cv2.remap(dep, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) - .45
     m = [(1, .15), (-1, .1), (.2, -1), (-.2, 1)][i % 4]; a = 84 * (e - .5)
     X += D * a * m[0] + 6 * D * sin(t * 1.3); Y += D * a * m[1]
+    if key == 'b12': im = bulaq(im, t)
     f = cv2.remap(im, X.astype(np.float32), Y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
     g = G.get(gk, (.97, .99, 1.04, .98)); f *= np.array(g[:3], np.float32) * g[3]
     l = f.mean(2, keepdims=True); f = l + (f - l) * 1.42; f = 255 * (f.clip(0, 255) / 255) ** .92
