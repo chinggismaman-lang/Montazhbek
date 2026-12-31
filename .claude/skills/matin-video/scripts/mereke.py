@@ -14,7 +14,7 @@ W, H, FPS = 1080, 1920, 30
 GOLD, CREAM, RED = 0xFFFFCF70, 0xFFFFF4DC, 0xFFC8283C
 TAU = math.tau
 sin, cos = math.sin, math.cos
-XF = 0.32
+XF = 0.26
 
 
 def cl(x, a=0.0, b=1.0): return a if x < a else b if x > b else x
@@ -283,7 +283,66 @@ def m10(cv, t, d):
     s = 90 * back(t * 2) * (1 + .1 * max(0, sin(t * 9))); cv.drawCircle(400, 1070, 240, fill(0xFFFF9AA8, .35 * cl(t * 2), 90, True)); p = heart(400, 860, s); cv.drawPath(p, fill(0xFFFF4D6D, .9)); glow(cv, p, 5, 1, 0xFFFFC2CC)
     for i in range(16):
         u = (t * .55 + i / 16) % 1; cv.drawPath(heart(400 + 330 * sin(i * 1.9 + u * 2) * u, 1000 - 860 * u, 12 + (i * 7) % 24), fill([0xFFFF6B86, 0xFFFFB3C0, GOLD][i % 3], (1 - u) * cl(t * 3)))
-def m11(cv, t, d): rays(cv, 540, 300, 1300, t, 18, .3); ornband(cv, t / 1.1); snow(cv, t, 60, .7); dust(cv, t, 40)
+def muiz(x, y, s, d=1):
+    """қос қошқар мүйіз (жоғары-төмен) + ортасында ромб — шапанның ірі оюы"""
+    p = horn(x, y - s * .55, s, d); p.addPath(horn(x, y + s * .55, s, -d)); r = s * .42; p.addPath(poly([(x, y - r), (x + r, y), (x, y + r), (x - r, y), (x, y - r)])); return p
+
+
+def shapan(cv, x, y, s, k, t):
+    """қазақ шапаны: белі қиылмаған, кең, ұзын, алды ашық, өңірі мен етегі оюлы; үстінде айыр қалпақ"""
+    if k <= 0: return
+    q = back(k); o = ez(k * 1.2 - .2); cv.save(); cv.translate(x, y); cv.scale(s * q, s * q); cv.drawOval(skia.Rect.MakeLTRB(-430, -420, 430, 480), fill(0xFFFFC04D, .5, 110, True))
+    NAVY, DK = 0xFF14357F, 0xFF0B1F52
+    def velvet(p, x0, x1):
+        g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(x0, 0), (x1, 0)], [0xFF0E2A6B, 0xFF1E4DAE, 0xFF143A8C, 0xFF2456BC, 0xFF0C2358], [0, .25, .5, .75, 1])); cv.drawPath(p, fill(0xFF000000, .4, 16)); cv.drawPath(p, g)
+    def band(l, tp, r, bt): cv.drawRect(skia.Rect.MakeLTRB(l, tp, r, bt), fill(GOLD)); cv.drawRect(skia.Rect.MakeLTRB(l, tp + 7, r, bt - 7), fill(DK))
+    for m in (-1, 1):   # кең, түзу жең
+        cv.save(); cv.translate(m * 178, -262); cv.rotate(-m * (6 + 20 * o)); p = skia.Path(); p.moveTo(-m * 60, -30); p.lineTo(m * 58, -8); p.lineTo(m * 84, 470); p.lineTo(-m * 84, 470); p.close(); velvet(p, -84, 84)
+        cv.save(); cv.clipPath(p, doAntiAlias=True); band(-100, 384, 100, 470); [cv.drawPath(horn(i * 52, 428, 20), stroke(GOLD, 5)) for i in (-1, 0, 1)]; cv.restore(); cv.drawPath(muiz(m * 26, 272, 27), stroke(GOLD, 5)); cv.restore()
+    L = skia.Path(); L.moveTo(-60, -318); L.lineTo(60, -318); L.lineTo(74, 470); L.lineTo(-74, 470); L.close(); cv.drawPath(L, fill(0xFF7E1024))   # ішкі астары
+    for i in range(-2, 3): cv.drawLine(i * 24, -300, i * 26, 470, stroke(0xFF4E0814, 3, .6))
+    for m in (-1, 1):   # екі өңірі, белсіз түзу пішім
+        P = skia.Path(); P.moveTo(m * 52, -330); P.quadTo(m * 150, -318, m * 236, -276); P.lineTo(m * 262, 100); P.lineTo(m * 288, 480); P.lineTo(m * 66, 480); P.lineTo(m * 44, -120); P.close(); velvet(P, 40 * m, 290 * m)
+        cv.save(); cv.clipPath(P, doAntiAlias=True); band(-300, 392, 300, 480); [cv.drawPath(horn(m * (96 + i * 58), 438, 21), stroke(GOLD, 5)) for i in range(4)]
+        e = skia.Path(); e.moveTo(m * 52, -340); e.lineTo(m * 44, -120); e.lineTo(m * 66, 490); cv.drawPath(e, stroke(GOLD, 104)); cv.drawPath(e, stroke(DK, 90))   # өңір жиегі
+        for i in range(11): cv.save(); cv.translate(m * (74 - 6 * (i < 3) + i * 1.4), -285 + i * 64); cv.rotate(m * 90); cv.drawPath(horn(0, 0, 14), stroke(GOLD, 4)); cv.restore()
+        cv.restore(); glow(cv, muiz(m * 172, -140, 42), 7, k * 1.5 - .3); glow(cv, muiz(m * 184, 210, 46), 7, k * 1.5 - .45)
+    c = skia.Path(); c.moveTo(-64, -322); c.quadTo(0, -372, 64, -322); cv.drawPath(c, stroke(GOLD, 42)); cv.drawPath(c, stroke(DK, 28))   # жаға
+    # айыр қалпақ
+    cv.save(); cv.translate(0, -400 - 60 * (1 - ez(k * 1.3 - .3)))
+    h = skia.Path(); h.moveTo(-104, 0); h.cubicTo(-98, -92, -52, -170, 0, -196); h.cubicTo(52, -170, 98, -92, 104, 0); h.close(); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-104, 0), (104, 0)], [0xFFD9CDB4, 0xFFFFFBF0, 0xFFF6EDD8, 0xFFC9B994])); cv.drawPath(h, fill(0xFF000000, .4, 14)); cv.drawPath(h, g)
+    cv.drawLine(0, -194, 0, -20, stroke(DK, 5)); cv.drawPath(horn(-46, -72, 20), stroke(NAVY, 5)); cv.drawPath(horn(46, -72, 20), stroke(NAVY, 5)); cv.drawCircle(0, -200, 9, fill(GOLD))
+    for m in (-1, 1):   # екіге айырылған қайырма
+        b = skia.Path(); b.moveTo(m * 5, 14); b.lineTo(m * 16, -40); b.quadTo(m * 80, -34, m * 152, -66); b.quadTo(m * 140, 6, m * 100, 26); b.quadTo(m * 50, 34, m * 5, 14); b.close(); cv.drawPath(b, fill(NAVY)); cv.drawPath(b, stroke(GOLD, 5)); cv.drawPath(horn(m * 70, -6, 14), stroke(GOLD, 4))
+    cv.restore(); [twinkle(cv, xx, yy, 34, max(0, sin(t * 5 + xx))) for xx, yy in ((-190, -250), (180, 60), (0, -590), (230, 380), (-250, 330))]; cv.restore()
+def m11(cv, t, d): rays(cv, 540, 640, 1300, t, 20, .5); shapan(cv, 540, 740, .86, t / .5, t); dust(cv, t * 2, 44)
+def mcity(cv, t, d): rays(cv, 540, 420, 1300, t, 18, .35); [bird(cv, 60 + 520 * t + i * 80, 900 - 170 * t - abs(i - 2) * 60, .5, t * 9 + i, 0xFFFFFFFF, .95, 60) for i in range(5)]; snow(cv, t, 60, .7)
+def m5b(cv, t, d):
+    for i in range(5): u = (t * .7 + i / 5) % 1; R = 60 + 560 * u; cv.drawOval(skia.Rect.MakeLTRB(540 - R, 1050 - R * .24, 540 + R, 1050 + R * .24), stroke(0xFFFFE7B0, 5, (1 - u) * cl(t * 4)))
+    snow(cv, t, 80); ornband(cv, t / .7)
+def mrug(cv, t, d): cv.drawCircle(540, 620, 480, fill(0xFF1A0508, .62, 120)); shanyrak(cv, 540, 620, 260, t / .8, t * .6); dust(cv, t * 2, 50)
+def m15b(cv, t, d): steam(cv, t, ez(t * 2), (400, 560), 560); dust(cv, t, 40)
+def mrise(cv, t, d):
+    rays(cv, 330, 1500, 1900, t, 20, .4, a0=math.pi, a1=TAU)
+    for i in range(7): bird(cv, 200 + i * 110 + 60 * t, 900 - 320 * t - abs(i - 3) * 70, .62, t * 9 + i, 0xFFFFFFFF, .98, 15)
+def m16b(cv, t, d):
+    for i in range(30): u = (t * .5 + i * .618) % 1; twinkle(cv, (i * 223) % W, 1300 - 1200 * u, 14 + i % 4 * 6, sin(u * math.pi))
+    p = star(540, 560, 200 * back(t / .5), 8, .62, t * .4); glow(cv, p, 7); q = skia.Path(); q.addCircle(540, 560, 120 * ez(t * 2)); glow(cv, q, 5)
+def mleaf(cv, t, d):
+    rays(cv, 540, 700, 1300, t, 18, .35)
+    for i in range(44): u = (t * .4 + (i * .618) % 1) % 1; leaf(cv, (i * 173) % W + 80 * sin(t * 2 + i), -60 + 2000 * u, 50 + i % 3 * 12, t * 140 + i * 50, [0xFFFFC94F, 0xFFF08A3C, 0xFFFFE08A][i % 3], .95)
+def m20b(cv, t, d):
+    for i in range(14):
+        x = (i * 191) % 1000 + 40; y = -120 - (i * 257) % 700 + 900 * t + 260 * t * t; cv.save(); cv.translate(x, y); cv.rotate(t * 160 + i * 40); s = 30 + i % 3 * 8; cv.drawCircle(-s * .35, 0, s, fill(0xFFE8283F)); cv.drawCircle(s * .35, 0, s, fill(0xFFE8283F)); cv.drawCircle(-s * .6, -s * .4, s * .25, fill(0xFFFFFFFF, .75)); cv.drawLine(0, -s * .7, 6, -s * 1.4, stroke(0xFF5B3A1A, 6)); leaf(cv, 4, -s * 1.1, s * 1.1, -20, 0xFF7BC96F); cv.restore()
+    dust(cv, t * 2, 40)
+def mfly(cv, t, d): rays(cv, 540, 260, 1400, t, 18, .4); [bird(cv, x + v * t, y - w * t, s, t * 5 + x, 0xFF1A0F08, 1, a) for x, y, s, v, w, a in ((120, 900, 2.5, 330, 270, 40), (780, 640, 1.2, 120, 160, 25), (420, 420, .8, 160, 60, 40))]
+def m22b(cv, t, d): m22(cv, t + 3, d)
+def mdome(cv, t, d): rays(cv, 540, 960, 1300, t * 2, 24, .5); shanyrak(cv, 540, 820, 330, t / .8, t * .5); dust(cv, t * 2, 50)
+def m4b(cv, t, d):
+    s = 260 * back(t * 2.2) * (1 + .07 * max(0, sin(t * 9))); p = heart(540, 640, s); cv.drawPath(p, fill(0xFFFF3B5C, .55, 60, True)); cv.drawPath(p, fill(0xFFF0304F, .92)); glow(cv, p, 7, 1, 0xFFFFD98A)
+    glow(cv, horn(540, 660, s * .28), 8, cl(t * 1.6 - .3)); [cv.drawPath(heart(540 + 460 * sin(i * 2.4), 1250 - 1150 * ((t * .7 + i / 14) % 1), 14 + i % 4 * 6), fill(0xFFFFB3C0, .9 * (1 - (t * .7 + i / 14) % 1))) for i in range(14)]
+def mram(cv, t, d): rays(cv, 540, 200, 1500, t, 18, .3); ornband(cv, t / .7); dust(cv, t * 2, 44); m22b(cv, t, d) if False else None
+def mconf(cv, t, d): fireworks(cv, t + .5, .22, 220, 900, seed=4); m6(cv, t + .5, d)
 def m12(cv, t, d):
     for i in range(4):
         u = (t * .5 + i / 4) % 1; cv.drawCircle(700, 560, 90 + 760 * u, stroke(GOLD, 6, .55 * (1 - u) * cl(t * 3), 5, True))
@@ -363,7 +422,7 @@ def m26(cv, t, d):
         q = m.getPosTan(m.getLength() * i / 110)[0]; r = random.Random(i); a = r.random() * TAU; D = 900 * (1 - k); dot(cv, q.x() + D * cos(a) + 5 * sin(t * 4 + i), q.y() + D * sin(a), 5, a=.5 + .5 * sin(t * 5 + i) ** 2)
 def m27(cv, t, d): fireworks(cv, t + .3, .22, 220, 950, seed=2); garland(cv, t + 2, 1)
 def m28(cv, t, d):
-    rays(cv, 930, 120, 1500, t, 18, .4); k = ss(t / 2.2); x = 1150 - 480 * k; y = 160 + 545 * k + 70 * sin(t * 3) * (1 - k); land = k >= 1
+    rays(cv, 930, 120, 1500, t, 18, .4); k = ss(t / 1.5); x = 1150 - 480 * k; y = 160 + 545 * k + 70 * sin(t * 3) * (1 - k); land = k >= 1
     bob = 5 * sin(t * 5) if land else 0; cv.save(); cv.translate(x, y + bob); cv.scale(-1.5, 1.5); br, li = 0xFF9A6B3C, 0xFFF3DDB8     # бозторғай
     cv.drawPath((lambda p: (p.close(), p)[1])(poly([(-34, 0), (-92, -14), (-88, 8)])), fill(0xFF6E4722)); cv.drawOval(skia.Rect.MakeLTRB(-44, -26, 40, 28), fill(br)); cv.drawOval(skia.Rect.MakeLTRB(-28, -2, 38, 27), fill(li)); cv.drawCircle(40, -26, 22, fill(br)); cv.drawCircle(46, -18, 12, fill(li))
     cv.drawPath((lambda p: (p.close(), p)[1])(poly([(28, -44), (16, -66), (42, -48)])), fill(0xFF6E4722)); op = 7 * abs(sin(t * 9)); cv.drawPath((lambda p: (p.close(), p)[1])(poly([(60, -30), (82, -26 - op), (60, -22)])), fill(0xFFE8A33A)); cv.drawPath((lambda p: (p.close(), p)[1])(poly([(60, -26), (78, -22 + op), (58, -18)])), fill(0xFFC9832A)); cv.drawCircle(46, -31, 4.5, fill(0xFF1A0F08)); cv.drawCircle(47.5, -32.5, 1.6, fill(0xFFFFFFFF))
@@ -377,7 +436,6 @@ def m28(cv, t, d):
 def m29(cv, t, d): fireworks(cv, t + .5, .3, 220, 900, seed=3); ornband(cv, t / 1.2); dust(cv, t, 40)
 
 
-MO = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29]
 PAIR = set(range(3, 15))
 KEY = set("шаңырақтың Жаңа Баршаңызға... қанағатшылық бақытын Шаңырақтарыңыз өрісіңіз Ата-аналық еселеп мәуелі жемісті Ұлдарыңыз қырандай Қыздарыңыз періштедей еліктей Қыдыр Пір Бекет Алла қабыл Дастархандарыңыз жүректеріңіз әділіне жылдарыңыз құтты бозторғай".split())
 # түс реңі (B,G,R көбейткіш) және күңгірттеу
@@ -398,7 +456,11 @@ def init(plan):
     S = T["scenes"]; st = [max(0, s["s"] - .16) for s in S] + [70.6]; st[0] = 0
     for i, x in enumerate(S):
         for w in x['words']: w['s'] = min(w['s'], st[i + 1] - .5)
-    ST.update(S=S, st=st, dur=75.0, im={})
+    sh = []
+    for i, im, m, w in P["shots"]:
+        x = st[i] if w == 0 else (st[i] + 2.2 if w == 99 else S[i]["words"][w]["s"] - .08)
+        sh.append((x, i, im, globals()[m]))
+    ST.update(S=S, st=st, dur=75.0, im={}, sh=sh)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); ST["xy"] = (xx, yy)
     v = 1 - .32 * np.clip(np.hypot((xx - 540) / 800, (yy - 860) / 1250) - .55, 0, 1); s = 1 - .6 * np.clip((yy - 1020) / 420, 0, 1) ** 1.2
     ST["vig"] = (v * s)[..., None].astype(np.float32)
@@ -407,19 +469,20 @@ def init(plan):
 def loadimg(i):
     if i not in ST["im"]:
         if len(ST["im"]) > 3: ST["im"].pop(next(iter(ST["im"])))
-        f = os.path.join(ST["dir"], "%02d" % i); d = cv2.imread(f + "d.png", 0); d = cv2.resize(d, (1240, 2200), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+        f = os.path.join(ST["dir"], i); d = cv2.imread(f + "d.png", 0); d = cv2.resize(d, (1240, 2200), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
         ST["im"][i] = (cv2.imread(f + ".jpg"), d)
     return ST["im"][i]
 
 
-def bg(i, t, d):
-    im, dep = loadimg(i); xx, yy = ST["xy"]; u = t / max(d, 1.2); e = ss(cl(u)) * .6 + .4 * u
-    z = (1.12 - .10 * e) if i % 2 else (1.0 + .10 * e); z = 1.12 / (z * (1 + .1 * (1 - ez(t / .45))))   # кіргенде серпінді наезд
+def bg(n, t, d):
+    key = ST['sh'][n][2]; im, dep = loadimg(key); i = n; gk = int(key) if key.isdigit() else -1; xx, yy = ST["xy"]; u = t / max(d, 1.2); e = ss(cl(u)) * .6 + .4 * u
+    z = (1.12 - .10 * e) if i % 2 else (1.0 + .10 * e); z = 1.12 / (z * (1 + .16 * (1 - ez(t / .4))))   # кіргенде серпінді наезд
+    if d > 1.45: z /= 1 + .13 * ez((t - d * .5) / .28)      # ұзақ кадрдың ортасында серпінді жақындату
     X = 620 + (xx - 540) * z; Y = 1100 + (yy - 960) * z; D = cv2.remap(dep, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) - .45
-    m = [(1, .15), (-1, .1), (.2, -1), (-.2, 1)][i % 4]; a = 62 * (e - .5)
+    m = [(1, .15), (-1, .1), (.2, -1), (-.2, 1)][i % 4]; a = 84 * (e - .5)
     X += D * a * m[0] + 6 * D * sin(t * 1.3); Y += D * a * m[1]
     f = cv2.remap(im, X.astype(np.float32), Y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
-    g = G.get(i, (.97, .99, 1.04, .98)); f *= np.array(g[:3], np.float32) * g[3]
+    g = G.get(gk, (.97, .99, 1.04, .98)); f *= np.array(g[:3], np.float32) * g[3]
     l = f.mean(2, keepdims=True); f = l + (f - l) * 1.42; f = 255 * (f.clip(0, 255) / 255) ** .92
     return np.clip(f * ST["vig"], 0, 255)
 
@@ -443,7 +506,7 @@ def text(cv, i, T, tl, d):
         k = tl / .7; f = skia.Font(ST["pf"], 250); w = f.measureText("2027"); txt(cv, "2027", 540 - w / 2, 1130, f, k, True, tl / 1.3 - .5)
         f = skia.Font(ST["pf"], 88)
         for j, s in enumerate(("Жаңа жылдарыңыз", "құтты болсын!")): w = f.measureText(s); txt(cv, s, 540 - w / 2, 1290 + j * 108, f, (tl - .35 - j * .2) / .5, j == 1, tl / 1.3 - .9)
-        f = skia.Font(ST["mf"], 50); s = "Жақындарыңызға жолдаңыз"; w = f.measureText(s); txt(cv, s, 540 - w / 2, 1560, f, (tl - 1.1) / .5, False); cv.drawPath(heart(540, 1625, 20 * (1 + .15 * sin(tl * 7))), fill(0xFFFF5A72, cl(tl * 2 - 2.4))); return
+        f = skia.Font(ST["pf"], 54); s = "Жақындарыңызға жолдаңыз"; w = f.measureText(s); txt(cv, s, 540 - w / 2, 1560, f, (tl - 1.1) / .5, False); cv.drawPath(heart(540, 1625, 20 * (1 + .15 * sin(tl * 7))), fill(0xFFFF5A72, cl(tl * 2 - 2.4))); return
     W_ = ST["S"][i]["words"]
     if i in PAIR:
         ws = [(w["w"].strip(",.… "), w["s"]) for w in W_]; j = next(n for n, w in enumerate(ws) if w[0] in ("пен", "мен", "менен"))
@@ -469,18 +532,20 @@ def text(cv, i, T, tl, d):
 
 
 def frame(T):
-    st = ST["st"]; i = max(n for n, s in enumerate(st) if s <= T); s = st[i]; e = st[i + 1] if i + 1 < len(st) else ST["dur"]; tl = T - s; f = bg(i, tl, e - s); x = 1.0
-    if i and tl < XF:
-        x = ss(tl / XF); p = bg(i - 1, T - st[i - 1], s - st[i - 1]); sw = np.clip((x * 1.5 * W - ST["xy"][0] - .12 * ST["xy"][1] + 60) / 240, 0, 1)[..., None]
-        f = p * (1 - sw) + f * sw + np.array([70, 170, 255], np.float32) * (4 * sw * (1 - sw)) * .75      # алтын жарық толқынымен ауысу
+    SH = ST["sh"]; n = max(k for k, x in enumerate(SH) if x[0] <= T); s, i, _, mo = SH[n]; e = SH[n + 1][0] if n + 1 < len(SH) else ST["dur"]; tl = T - s; f = bg(n, tl, e - s); ps = SH[n - 1][0] if n else 0
+    new = n == 0 or SH[n - 1][1] != i; X_ = XF if new else .2; pm = SH[n - 1][3] if n else None
+    if n and tl < X_:
+        x = ss(tl / X_); p = bg(n - 1, T - ps, s - ps); xx, yy = ST["xy"]
+        if new: g = x * 1.5 * W - (xx if n % 2 else W - xx) - .12 * yy + 60; sw = np.clip(g / 240, 0, 1)[..., None]
+        else: sw = np.clip((x * 1500 - np.hypot(xx - 540, yy - 800) + 60) / 200, 0, 1)[..., None]      # сөйлем ішінде — ортадан ашылатын шеңбер
+        f = p * (1 - sw) + f * sw + np.array([70, 170, 255], np.float32) * (4 * sw * (1 - sw)) * .75
     f = np.clip(f, 0, 255).astype(np.uint8); b = np.dstack([f, np.full((H, W), 255, np.uint8)]); b = np.ascontiguousarray(b)
     sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kBGRA_8888_ColorType, skia.kPremul_AlphaType), b, W * 4); cv = sf.getCanvas()
-    if i and tl < .25:
-        cv.saveLayerAlpha(None, int(255 * (1 - tl / .25))); MO[i - 1](cv, T - st[i - 1], s - st[i - 1]); cv.restore()
-    if tl < .2 and i: cv.saveLayerAlpha(None, int(255 * tl / .2)); MO[i](cv, tl, e - s); cv.restore()
-    else: MO[i](cv, tl, e - s)
+    if n and tl < .16: cv.saveLayerAlpha(None, int(255 * (1 - tl / .16))); pm(cv, T - ps, s - ps); cv.restore()
+    if tl < .12 and n: cv.saveLayerAlpha(None, int(255 * tl / .12)); mo(cv, tl, e - s); cv.restore()
+    else: mo(cv, tl, e - s)
     dust(cv, T, 22, 8, .7)
-    text(cv, i, T, tl, e - s); sf.flushAndSubmit()
+    text(cv, i, T, T - ST['st'][i], 0); sf.flushAndSubmit()
     o = b[..., :3].astype(np.float32); k = min(1, T / .5) * cl((ST["dur"] - T) / .7)
     return (o * k).astype(np.uint8) if k < 1 else b[..., :3].copy()
 
@@ -504,10 +569,11 @@ def audio(P, dur, out):
 def main():
     cmd, plan = sys.argv[1:3]; plan = os.path.abspath(plan); os.chdir(ROOT); init(plan); P = ST["P"]; nm = P["name"]; wd = os.path.join(".matin", nm)
     if cmd == "raskadrovka":
-        st = ST["st"] + [ST["dur"]]; T = [min(st[i + 1] - .06, st[i] + max(1.0, (st[i + 1] - st[i]) * .9)) for i in range(30)]; T[29] = st[29] + 3.2
-        only = [int(x) for x in sys.argv[3:]] or range(30)
+        b = [x[0] for x in ST["sh"]] + [ST["dur"]]; T = [b[i] + (b[i + 1] - b[i]) * .86 for i in range(len(b) - 1)]; T[-1] = b[-2] + 1.6
+        print("кадр: %d, ең ұзағы %.1f с, орташа %.1f с" % (len(T), max(b[i + 1] - b[i] for i in range(len(T))), ST["dur"] / len(T)), [round(b[i + 1] - b[i], 1) for i in range(len(T))])
+        only = [int(x) for x in sys.argv[3:]] or range(len(T))
         with Pool(4, init, (plan,)) as p: F = p.map(frame, [T[i] for i in only])
-        n = len(F); c = 5; w = 432; h = 768; sh = np.full(((n + c - 1) // c * (h + 12) + 12, c * (w + 12) + 12, 3), 18, np.uint8)
+        n = len(F); c = 6; w = 396; h = 704; sh = np.full(((n + c - 1) // c * (h + 12) + 12, c * (w + 12) + 12, 3), 18, np.uint8)
         for j, f in enumerate(F): y, x = 12 + j // c * (h + 12), 12 + j % c * (w + 12); sh[y:y + h, x:x + w] = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA)
         o = "Раскадровка/%s_раскадровка%s.jpg" % (nm, "" if len(sys.argv) < 4 else "_бөлік"); cv2.imwrite(o, sh, [1, 88]); print(o); return
     a, b = (float(sys.argv[3]), float(sys.argv[4])) if cmd == "sample" else (0, ST["dur"]); N0, N1 = int(a * FPS), int(b * FPS); m = 4 if cmd == "sample" else 16
