@@ -597,8 +597,23 @@ def audio(P, dur, out):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", nv, "-i", fx, "-i", mu, "-filter_complex", "[2]volume='if(gt(t,%.1f),min(3,1+(t-%.1f)*1.6),1)':eval=frame[m];[0][1][m]amix=3:normalize=0,alimiter=limit=.89:level=0" % (r, r), "-ar", "48000", "-ac", "2", out], check=True)
 
 
+def cover(P, o):
+    """обложка: "cover": {"bg": сурет, "top": , "big": [..], "sub": }"""
+    c = P["cover"]; im = loadimg(c["bg"])[0]; im = cv2.resize(im[:, 1:1238], (W, H + 1))[:H].astype(np.float32); l = im.mean(2, keepdims=True); im = np.clip((l + (im - l) * 1.35) * 1.12, 0, 255); yy = np.mgrid[0:H, 0:W][0][..., None]; im *= 1 - .62 * np.clip((yy - 760) / 420, 0, 1)
+    b = np.ascontiguousarray(np.dstack([im.astype(np.uint8), np.full((H, W), 255, np.uint8)])); sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(W, H, skia.kBGRA_8888_ColorType, skia.kPremul_AlphaType), b, W * 4); cv = sf.getCanvas()
+    fireworks(cv, 1.3, .22, 200, 800, seed=2); ornband(cv, 1); dust(cv, 3, 70)
+    def line(s, y, z, gold):
+        fo = skia.Font(ST["pf"], z); w = fo.measureText(s)
+        if w > 900: fo = skia.Font(ST["pf"], z * 900 / w); w = 900
+        cv.drawString(s, 540 - w / 2, y + 6, fo, fill(0xFF000000, .8, 14)); txt(cv, s, 540 - w / 2, y, fo, 1, gold)
+    line(c["top"], 1010, 104, False); y = 1010
+    for x in c["big"]: y += 205; line(x, y, 230, True)
+    line(c["sub"], y + 120, 62, False); sf.flushAndSubmit(); cv2.imwrite(o, b[..., :3], [1, 93]); print(o)
+
+
 def main():
     cmd, plan = sys.argv[1:3]; plan = os.path.abspath(plan); os.chdir(ROOT); init(plan); P = ST["P"]; nm = P["name"]; wd = os.path.join(".matin", nm)
+    if cmd == "oblozhka": cover(P, "Дайын/%s_обложка.jpg" % nm); return
     if cmd == "raskadrovka":
         b = [x[0] for x in ST["sh"]] + [ST["dur"]]; T = [b[i] + (b[i + 1] - b[i]) * .86 for i in range(len(b) - 1)]; T[-1] = b[-2] + 1.6
         print("кадр: %d, ең ұзағы %.1f с, орташа %.1f с" % (len(T), max(b[i + 1] - b[i] for i in range(len(T))), ST["dur"] / len(T)), [round(b[i + 1] - b[i], 1) for i in range(len(T))])
