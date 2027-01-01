@@ -154,6 +154,65 @@ def icon_strokes(name):
               (_ln((0.13, 0.64), (0.87, 0.64)), g, 0.5), (_ln((0.13, 0.64), (0.42, 0.64)), "w", 0.9), (_arc(0.42, 0.64, 0.02), "w", 0.9),
               (_ln((0.2, 0.95), (0.36, 0.95), (0.36, 0.88), (0.52, 0.88), (0.52, 0.81), (0.68, 0.81), (0.68, 0.76)), g, 0.8)]
         S += [(p, g, 0.8) for p in _arrow(0.72, 0.95, 0.86, 0.79, 0.04)]
+    elif name in ("cal1", "cal31", "twocal"):
+        def digit(ch, cx, cy, h):
+            if ch == "1":
+                return [_ln((cx - 0.3 * h, cy - 0.28 * h), (cx, cy - 0.5 * h), (cx, cy + 0.5 * h))]
+            return [np.concatenate([_arc(cx, cy - 0.25 * h, 0.27 * h, 0.25 * h, -160, 90), _arc(cx, cy + 0.25 * h, 0.29 * h, 0.25 * h, -90, 160)])]
+
+        def cal(x, y, k, num):
+            o = [(_rrect(x, y, x + k, y + k * 0.96, 0.06 * k), g, 1.0), (_ln((x, y + 0.24 * k), (x + k, y + 0.24 * k)), g, 0.8)]
+            for u in (0.27, 0.73):
+                o.append((_ln((x + u * k, y - 0.09 * k), (x + u * k, y + 0.1 * k)), g, 1.2))
+            h = 0.44 * k
+            xs = [x + 0.53 * k] if len(num) == 1 else [x + 0.35 * k, x + 0.69 * k]
+            for c, cx in zip(num, xs):
+                o += [(q, "w", 1.5) for q in digit(c, cx, y + 0.6 * k, h)]
+            return o
+        if name == "cal1":
+            S += cal(0.13, 0.14, 0.74, "1")
+        elif name == "cal31":
+            S += cal(0.13, 0.14, 0.74, "31")
+        else:
+            S += cal(0.0, 0.48, 0.36, "1")
+            S += [(_bezier((0.18, 0.38), (0.5, -0.08), (0.82, 0.38), 40), g, 0.8), (_spark(0.5, 0.15, 0.1), g, 0.8)]
+            S += cal(0.64, 0.48, 0.36, "31")
+    elif name == "crescent":
+        a = _arc(0.46, 0.5, 0.36, a0=42, a1=318, n=70)
+        r2 = math.hypot(a[0][0] - 0.6, a[0][1] - 0.5)
+        b0 = math.degrees(math.atan2(a[0][1] - 0.5, a[0][0] - 0.6))
+        b = _arc(0.6, 0.5, r2, a0=360 - b0, a1=b0, n=60)
+        star = []
+        for i in range(11):
+            rr = 0.13 if i % 2 == 0 else 0.055
+            t_ = math.radians(-90 + i * 36)
+            star.append((0.72 + rr * math.cos(t_), 0.5 + rr * math.sin(t_)))
+        S += [(np.concatenate([a, b]), g, 1.1), (np.array(star), g, 1.0), (_spark(0.88, 0.2, 0.05), g, 0.5), (_spark(0.9, 0.8, 0.035), g, 0.5)]
+    elif name == "dua":
+        def hand(m):
+            f = lambda *pts: np.array([(0.5 + m * (x - 0.5), y) for x, y in pts])
+            smooth = lambda q: np.concatenate([_bezier(q[i], q[i + 1], q[i + 2], 10) for i in range(0, len(q) - 2, 2)])
+            o = [(smooth(f((0.30, 0.95), (0.27, 0.80), (0.20, 0.70), (0.10, 0.58), (0.10, 0.44), (0.09, 0.37), (0.125, 0.37), (0.16, 0.37),
+                           (0.165, 0.44), (0.17, 0.50), (0.18, 0.54))), g, 1.0)]
+            for x0, x1, yt in ((0.165, 0.235, 0.27), (0.235, 0.31, 0.21), (0.31, 0.385, 0.25)):
+                w_ = (x1 - x0) / 2
+                o.append((np.concatenate([f((x0, 0.53)), f(*[tuple(p) for p in _arc((x0 + x1) / 2, yt + w_, w_, a0=180, a1=360, n=14)]), f((x1, 0.53))]), g, 0.9))
+            o.append((smooth(f((0.385, 0.53), (0.40, 0.46), (0.445, 0.42), (0.485, 0.41), (0.475, 0.47), (0.465, 0.56), (0.45, 0.66), (0.43, 0.80), (0.43, 0.95))), g, 1.0))
+            o.append((smooth(f((0.20, 0.62), (0.29, 0.60), (0.37, 0.67))), g, 0.5))
+            return o
+        S += hand(1) + hand(-1) + [(_spark(0.5, 0.2, 0.1), "w", 0.8), (_spark(0.38, 0.09, 0.035), g, 0.5), (_spark(0.64, 0.08, 0.045), g, 0.5)]
+    elif name == "dastarqan":
+        bowl = np.concatenate([[(0.24, 0.42), (0.76, 0.42)], _arc(0.5, 0.42, 0.26, 0.26, 0, 180)])
+        S += [(bowl, g, 1.1), (_ln((0.4, 0.70), (0.6, 0.70)), g, 0.9), (_arc(0.5, 0.80, 0.44, 0.11), g, 0.9), (_arc(0.5, 0.80, 0.34, 0.07), g, 0.4)]
+        for x in (0.38, 0.5, 0.62):
+            S.append((np.concatenate([_bezier((x, 0.34), (x - 0.05, 0.28), (x, 0.22)), _bezier((x, 0.22), (x + 0.05, 0.16), (x, 0.10))]), g, 0.6))
+    elif name == "masaq":
+        S.append((_bezier((0.5, 0.95), (0.47, 0.6), (0.5, 0.2)), g, 1.0))
+        for y in (0.24, 0.36, 0.48, 0.60):
+            for m in (1, -1):
+                a, b = (0.5, y + 0.12), (0.5 + m * 0.19, y - 0.04)
+                S += [(np.concatenate([_bezier(a, (0.5 + m * 0.02, y - 0.02), b), _bezier(b, (0.5 + m * 0.19, y + 0.1), a)]), g, 0.8)]
+        S.append((np.concatenate([_bezier((0.5, 0.24), (0.42, 0.14), (0.5, 0.04)), _bezier((0.5, 0.04), (0.58, 0.14), (0.5, 0.24))]), g, 0.8))
     return S
 
 
@@ -510,7 +569,7 @@ class Renderer:
                 its = ch["items"]
                 shown = max(1, sum(1 for w in its if w["s"] <= t + 0.03))
                 hl = {k for k, w in enumerate(its) if w["_i"] in s["hl"]}
-                im = self.cached(s, ("sub", ci, shown), lambda: text_block(its, shown, 60, 860, hl))
+                im = self.cached(s, ("sub", ci, shown), lambda: text_block(its, shown, 60, int(self.plan.get("sub_w", 860)), hl))
                 k2 = M.ease((t - ch["s"] + 0.05) / 0.15)
                 self.blend(fr, im, (W - im[1].shape[1]) / 2, cy - im[1].shape[0] / 2 + (1 - k2) * 12, al)
 
@@ -542,25 +601,27 @@ class Renderer:
         if self.wm:
             self.blend(fr, self.wm, 60, 1530, 1.0)
         kind = s["kind"]
+        lpx = int(self.plan.get("label_px", 24))
         if kind == "hook":
             shown = max(1, sum(1 for w in s["items"] if w["s"] <= t + 0.03))
             im = self.cached(s, ("hook", shown), lambda: text_block(s["items"], shown, 84, 880))
             self.blend(fr, im, (W - im[1].shape[1]) / 2, 330 + dy, al)
             top = 330 + im[1].shape[0]
             if sc.get("label"):
-                lb = self.cached(s, "label", lambda: mono_label(sc["label"], 30, (255, 110, 100) if sc["label"].startswith("✕") else (242, 183, 58)))
+                lb = self.cached(s, "label", lambda: mono_label(sc["label"], lpx + 6, (255, 110, 100) if sc["label"].startswith("✕") else (242, 183, 58)))
                 self.blend(fr, lb, (W - lb[1].shape[1]) / 2, top + 30, al * M.ease((t - s["kw_t"]) / 0.3))
             lay = self.icon(sc["icon"], 520, st + 0.1, t, 1.2, t_red=s["kw_t"])
             pk, since = self.punch(s, t)
             fl = 8 * math.sin(t * 2.2)
             self.add_scaled(fr, lay, W / 2, top + 330 + dy + fl, al, pk)
-            self.ring(fr, W / 2, top + 330, 330, t - s["kw_t"], RED_BGR, 0.8)
-            self.ring(fr, W / 2, top + 330, 260, t - s["kw_t"] - 0.15, RED_BGR, 0.8)
+            rc = RED_BGR if str(sc.get("label", "✕")).startswith("✕") else GOLD_BGR
+            self.ring(fr, W / 2, top + 330, 330, t - s["kw_t"], rc, 0.8)
+            self.ring(fr, W / 2, top + 330, 260, t - s["kw_t"] - 0.15, rc, 0.8)
         elif kind == "say":
             if sc.get("label"):
-                lb = self.cached(s, "label", lambda: mono_label(sc["label"], 30))
+                lb = self.cached(s, "label", lambda: mono_label(sc["label"], lpx + 6))
                 self.blend(fr, lb, (W - lb[1].shape[1]) / 2, 430 + dy, al)
-                cv2.line(fr, (int(W / 2 - 60), 485 + int(dy)), (int(W / 2 + 60), 485 + int(dy)),
+                cv2.line(fr, (int(W / 2 - 60), (485 if lpx <= 24 else 500) + int(dy)), (int(W / 2 + 60), (485 if lpx <= 24 else 500) + int(dy)),
                          tuple(int(v * 0.6 * al) for v in GOLD_BGR), 2, cv2.LINE_AA)
             lay = self.icon(sc["icon"], 560, st + 0.05, t, 1.3)
             breathe = 0.85 + 0.15 * math.sin((t - st) * 2.4) if t - st > 1.3 else 1.0
@@ -588,19 +649,21 @@ class Renderer:
             else:
                 size = 270
                 pos = [(215, 760), (540, 760), (865, 760)]
+                if len(its) == 2:
+                    size, pos = 360, [(310, 760), (770, 760)]
             for it, (x, y) in zip(its, pos):
                 on = t >= it["_t"] - 0.1
                 y2 = y + dy
                 if not on:
                     self.add(fr, self.icon(it["icon"], size, 0, 0, dim=True), x, y2, al)
-                    lab = self.cached(s, ("lab0", it["label"]), lambda it=it: mono_label(it["label"], 24, (255, 255, 255), 0.1, 80))
+                    lab = self.cached(s, ("lab0", it["label"]), lambda it=it: mono_label(it["label"], lpx, (255, 255, 255), 0.1, 80))
                 else:
                     pop = M.ease((t - it["_t"] + 0.1) / 0.3)
                     bnc = 1 + 0.16 * math.exp(-(t - it["_t"]) * 6) * math.cos((t - it["_t"]) * 14) if t > it["_t"] else 1.0
                     fl = 6 * math.sin(t * 2.4 + x * 0.01)
                     self.add_scaled(fr, self.icon(it["icon"], size, it["_t"] - 0.1, t, 0.6), x, y2 - (1 - pop) * 20 + fl, al, bnc)
                     self.ring(fr, x, y2, size * 0.75, t - it["_t"])
-                    lab = self.cached(s, ("lab1", it["label"]), lambda it=it: mono_label(it["label"], 24, (242, 183, 58), 0.1))
+                    lab = self.cached(s, ("lab1", it["label"]), lambda it=it: mono_label(it["label"], lpx, (242, 183, 58), 0.1))
                 lw_ = lab[1].shape[1]
                 if lw_ > size + 10 and " " in it["label"]:  # ұзын жазу — екі жол
                     a, b = it["label"].rsplit(" ", 1)
@@ -637,7 +700,8 @@ class Renderer:
             bounce = abs(math.sin((t - st) * 4.0)) * 20
             ar = draw_icon([(p, "g", 1.0) for p in _arrow(0.5, 0.1, 0.5, 0.9, 0.3)], 120, 1.0, lw=9)
             self.add(fr, ar, W / 2, by + 150 + bounce, al * pk)
-            self.subtitles(fr, s, t, 1270, al)
+            if not sc.get("nosub"):  # карточка мәтінді қайталаса
+                self.subtitles(fr, s, t, 1270, al)
         return self.fx(fr, t)
 
     def fx(self, fr, t):

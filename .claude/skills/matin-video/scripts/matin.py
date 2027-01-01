@@ -73,7 +73,11 @@ def tts_eleven(text, out_wav, voice_id, model="eleven_v3", speed=1.0):
     body = json.dumps({"text": text, "model_id": model}).encode()
     req = urllib.request.Request("https://api.elevenlabs.io/v1/text-to-speech/%s/with-timestamps" % voice_id,
                                  data=body, headers={"xi-api-key": key, "Content-Type": "application/json"})
-    j = json.loads(urllib.request.urlopen(req, timeout=180).read())
+    import hashlib
+    cache = out_wav + "." + hashlib.md5((voice_id + body.decode()).encode()).hexdigest()[:10] + ".json"
+    if not os.path.exists(cache):  # сол мәтін қайта оқылмайды: ақы үнемделеді, дауыс өзгермейді
+        open(cache, "wb").write(urllib.request.urlopen(req, timeout=180).read())
+    j = json.load(open(cache, encoding="utf-8"))
     mp3 = out_wav + ".mp3"
     open(mp3, "wb").write(base64.b64decode(j["audio_base64"]))
     af = "atempo=%.3f" % speed if speed and abs(speed - 1) > 0.01 else "anull"
@@ -200,6 +204,35 @@ def voice_from_file_sent(plan, wd, vc):
         print("  %5.1f–%5.1f  [%s] %s" % (tl["s"], tl["e"], sc.get("kind", "say"), strip_stars(sc["text"])[:60]))
 
 
+def voice_one_take(plan, wd, vc):
+    """ElevenLabs: бүкіл мәтін бір тыныспен оқылады (интонация үзілмейді), сахна шекарасы сөз санымен."""
+    texts = [strip_stars(sc.get("speak") or sc.get("tts") or sc["text"]) for sc in plan["scenes"]]
+    raw = os.path.join(wd, "take.wav")
+    heard = tts_eleven("\n\n".join(texts), raw, vc["voice_id"], vc.get("model", "eleven_v3"), vc.get("speed", 1.0))
+    counts = [len(x.split()) for x in texts]
+    if len(heard) != sum(counts):
+        M.die("ElevenLabs сөз саны сәйкес емес: %d / %d" % (len(heard), sum(counts)))
+    out = os.path.join(wd, "voice.wav")
+    M.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "adelay=%d,apad=pad_dur=%.2f" % (int(LEAD * 1000), TAIL + 0.5),
+           "-ac", "1", "-ar", "48000", out])
+    dur, _ = wav_info(out)
+    scenes, k = [], 0
+    tmpf = os.path.join(wd, "t.txt")
+    for i, (sc, c) in enumerate(zip(plan["scenes"], counts)):
+        open(tmpf, "w", encoding="utf-8").write(sc["text"])
+        h = [w for w in heard[k:k + c] if any(ch.isalnum() for ch in w["w"])]
+        ws, q = M.align(M.read_text(tmpf), h)
+        k += c
+        ws = [dict(w, w=re.sub(r"(\w)([–—])$", "\\1\u00a0\\2", w["w"]), s=round(w["s"] + LEAD, 3), e=round(w["e"] + LEAD, 3)) for w in ws]
+        scenes.append({"i": i, "s": round(max(0.0, ws[0]["s"] - 0.12), 3), "speech_e": ws[-1]["e"], "words": ws})
+    for i, sc in enumerate(scenes):
+        sc["e"] = round(scenes[i + 1]["s"] - 0.05 if i + 1 < len(scenes) else dur - 0.3, 3)
+    M.jsave(os.path.join(wd, "timeline.json"), {"dur": round(dur, 3), "scenes": scenes})
+    print("дауыс дайын (бір тыныс): %.1f сек" % dur)
+    for sc, tl in zip(plan["scenes"], scenes):
+        print("  %5.1f–%5.1f  [%s] %s" % (tl["s"], tl["e"], sc.get("kind", "say"), strip_stars(sc["text"])[:60]))
+
+
 def cmd_voice(a):
     plan, name, wd = load_plan(a.plan)
     vc = plan.get("voice", {"engine": "piper", "speaker": 0})
@@ -213,6 +246,8 @@ def cmd_voice(a):
         if plan.get("look") == "altyn" or vc.get("split") == "sentences":
             return voice_from_file_sent(plan, wd, vc)
         return voice_from_file(plan, wd, vc)
+    if eng == "elevenlabs" and vc.get("one_take"):
+        return voice_one_take(plan, wd, vc)
     t, scenes, wavs = LEAD, [], []
     for i, sc in enumerate(plan["scenes"]):
         wp = os.path.join(wd, "scene%02d.wav" % i)
@@ -734,7 +769,7 @@ def cmd_raskadrovka(a):
     r = make_renderer(plan, tl)
     frames, labels = [], []
     for sc, t in zip(plan["scenes"], tl["scenes"]):
-        for tt in (t["s"] + (t["speech_e"] - t["s"]) * 0.8,):
+        for tt in (t["s"] + (t["speech_e"] - t["s"]) * 0.9,):
             fr = r.frame(tt)
             M.guides(fr)
             frames.append(fr)
