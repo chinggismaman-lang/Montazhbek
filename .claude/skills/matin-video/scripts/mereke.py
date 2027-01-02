@@ -578,6 +578,49 @@ def murpaq(cv, t, d):
         for i, (x, y, z) in enumerate(row):
             k = back((t - r * .32) / .3) if t > r * .32 else 0
             if k > 0: p = heart(x, y, z * k * (1 + .05 * sin(t * 7 + i))); cv.drawPath(p, fill(0xFFFF3B5C, .55, 30, True)); cv.drawPath(p, fill((0xFFD91E3C, 0xFFF0465F, 0xFFFF7A8C)[r])); cv.drawPath(p, stroke(GOLD, 5))
+def bala(cv, x, y, s, t, coat, hat, girl=False, sit=False, arm=1.0):
+    """салынған қуанған бала (қысқы киіммен); x, y — аяғының табаны"""
+    SK, HR = 0xFFF8D2AC, 0xFF1E1614; cv.save(); cv.translate(x, y); cv.scale(s, s); dk = 0xFF2F3E5C; w = sin(t * 9)
+    if sit:
+        for m in (0, 1): cv.drawLine(0, -42, 92 + m * 12, -34 - m * 12, stroke((dk, 0xFF3B4D70)[m], 46)); cv.drawRoundRect(skia.Rect.MakeXYWH(92 + m * 12, -74 - m * 12, 44, 66), 18, 18, fill(0xFF6B3A22))
+    else:
+        for m in (-1, 1): cv.drawLine(m * 30, -90, m * 36, -26, stroke(dk, 46)); cv.drawRoundRect(skia.Rect.MakeXYWH(m * 36 - 30 + m * 5, -36, 60, 36), 17, 17, fill(0xFF6B3A22))
+    for m in (-1, 1):   # қолдары жоғары көтерілген
+        a = -math.pi / 2 + m * ((.72 if m > 0 or not sit or girl else .05) + .2 * w * m * (.3 if sit else 1)) if arm else (.15 if m > 0 else .45); ax, ay = m * 56, -196
+        if not arm: ax = 30
+        bx, by = ax + 96 * cos(a), ay + 96 * sin(a); cv.drawLine(ax, ay, bx, by, stroke(coat, 44)); cv.drawCircle(bx, by, 27, fill(0xFFFFF4E0)); cv.drawCircle(bx - m * 17, by + 9, 11, fill(0xFFFFF4E0))
+    b = skia.Path(); b.moveTo(-54, -228); b.cubicTo(-80, -170, -88, -110, -86, -74); b.quadTo(0, -54, 86, -74); b.cubicTo(88, -110, 80, -170, 54, -228); b.close(); cv.drawPath(b, fill(coat))
+    cv.save(); cv.clipPath(b, doAntiAlias=True); cv.drawRect(skia.Rect.MakeLTRB(-100, -98, 100, -50), fill(0xFFFFF4E0)); cv.drawRect(skia.Rect.MakeLTRB(28, -240, 110, -50), fill(0xFF000000, .1)); cv.restore()
+    for i in range(3): cv.drawCircle(0, -190 + i * 32, 6.5, fill(GOLD))
+    cv.save(); cv.translate(0, -300); cv.rotate(5 * sin(t * 4.5))
+    if girl:
+        for m in (-1, 1):
+            for j in range(4): cv.drawCircle(m * (74 + 5 * sin(t * 6 + j)), 22 + j * 27, 17 - j * 1.5, fill(HR))
+            cv.drawCircle(m * 76, 128, 12, fill(0xFFFF4D6D))
+    cv.drawCircle(0, 0, 84, fill(HR)); cv.drawOval(skia.Rect.MakeLTRB(-76, -62, 76, 80), fill(SK))
+    cv.save(); q = skia.Path(); q.addOval(skia.Rect.MakeLTRB(-76, -62, 76, 80)); cv.clipPath(q, doAntiAlias=True); h = skia.Path(); h.moveTo(-90, -80); h.lineTo(90, -80); h.lineTo(90, -14); h.quadTo(44, -30, 16, -24); h.quadTo(-30, -26, -90, -8); h.close(); cv.drawPath(h, fill(HR)); cv.restore()
+    for m in (-1, 1):
+        e = skia.Path(); e.moveTo(m * 32 - 15, 14); e.quadTo(m * 32, -9, m * 32 + 15, 14); cv.drawPath(e, stroke(HR, 7)); cv.drawCircle(m * 48, 32, 15, fill(0xFFFF7F7F, .5, 5))
+    mo = skia.Path(); mo.moveTo(-25, 34); mo.quadTo(0, 41, 25, 34); mo.cubicTo(22, 66, -22, 66, -25, 34); mo.close(); cv.drawPath(mo, fill(0xFF9C2433)); cv.save(); cv.clipPath(mo, doAntiAlias=True); cv.drawRect(skia.Rect.MakeLTRB(-26, 30, 26, 43), fill(0xFFFFFFFF)); cv.drawOval(skia.Rect.MakeLTRB(-15, 51, 15, 72), fill(0xFFFF8A8A)); cv.restore()
+    k = skia.Path(); k.moveTo(-86, -24); k.cubicTo(-92, -128, 92, -128, 86, -24); k.quadTo(0, -52, -86, -24); k.close(); cv.drawPath(k, fill(hat)); r = skia.Path(); r.moveTo(-84, -30); r.quadTo(0, -58, 84, -30); cv.drawPath(r, stroke(0xFFFFF4E0, 27)); cv.drawCircle(4 * w, -116, 25, fill(0xFFFFFFFF)); cv.restore()
+    sc = (0xFFFFC93C, 0xFF2EC4F1)[girl]; c = skia.Path(); c.moveTo(-54, -222); c.quadTo(0, -196, 54, -222); cv.drawPath(c, stroke(sc, 30)); cv.drawLine(38, -212, 54 + 12 * w, -138, stroke(sc, 25)); cv.restore()
+def qartobe(cv, y, tilt=0):
+    """астындағы қар төбе: жоғарысы ақ, төменде мәтін оқылатындай сөнеді"""
+    p = skia.Path(); p.moveTo(-40, y + 50 - tilt); p.cubicTo(260, y - 40 - tilt * .5, 760, y - 30 + tilt * .5, 1120, y + 40 + tilt); p.lineTo(1120, y + 420); p.lineTo(-40, y + 420); p.close()
+    g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(0, y - 40), (0, y + 330)], [0xFFFFFFFF, 0xB8AFC6E4, 0x00303C58], [0, .3, 1])); cv.drawPath(p, g)
+def mbala(cv, t, d):
+    """қарда секіріп ойнаған балалар"""
+    rays(cv, 540, 420, 1400, t, 20, .35); qartobe(cv, 1120)
+    for i in range(26):   # шашылған қар
+        u = (t * 1.1 + i * .618) % 1; a = -math.pi / 2 + 1.1 * sin(i * 2.4); R = 620 * u; cv.drawCircle(540 + 300 * sin(i * 1.3) + R * .6 * cos(a), 900 + R * sin(a) + 620 * u * u, 15 - 8 * u, fill(0xFFFFFFFF, .95 * (1 - u)))
+    for x, z, c, h, g, ph in ((235, 1.12, 0xFFE8384F, 0xFF2E7BD6, False, 0), (850, 1.08, 0xFF8E5BD8, 0xFFFF8A3D, True, 2.0), (540, 1.3, 0xFF1FA7A0, 0xFFE8384F, True, 1.1)):
+        j = abs(sin(t * 4.6 + ph)); cv.drawOval(skia.Rect.MakeLTRB(x - 90 + 20 * j, 1098, x + 90 - 20 * j, 1126), fill(0xFF5B7AA8, .4, 8)); bala(cv, x, 1115 - 105 * j, z, t + ph, c, h, g)
+def mshana(cv, t, d):
+    """шанамен сырғанаған екі бала"""
+    rays(cv, 540, 420, 1400, t, 20, .35); qartobe(cv, 1090, 70); u = ss(t / 1.5); x = 330 + 270 * u; y = 1040 + 42 * u - 12 * abs(sin(t * 11)); cv.save(); cv.translate(x, y); cv.rotate(6 + 2 * sin(t * 8)); cv.scale(1.3, 1.3)
+    for i in range(22): v = (t * 2.2 + i * .618) % 1; cv.drawCircle(-170 - 260 * v, 20 - 130 * v * (i % 5) / 4 + 30 * v * v, 20 * (1 - v) + 4, fill(0xFFFFFFFF, .9 * (1 - v)))
+    q = skia.Path(); q.moveTo(-215, 26); q.lineTo(190, 26); q.cubicTo(250, 26, 256, -40, 214, -54); cv.drawPath(q, stroke(0xFF8A4A22, 15)); [cv.drawLine(a, 24, a, -18, stroke(0xFF8A4A22, 12)) for a in (-140, 0, 120)]
+    bala(cv, -128, -10, .84, t + 1, 0xFF8E5BD8, 0xFFFF8A3D, True, True); bala(cv, 66, -10, .92, t, 0xFFE8384F, 0xFF2E7BD6, False, True); cv.drawRoundRect(skia.Rect.MakeXYWH(-205, -28, 375, 19), 9, 9, fill(0xFFC7793A)); cv.restore()
 def mbaq(cv, t, d):
     """шаңыраққа қонған бақ құсы"""
     rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
