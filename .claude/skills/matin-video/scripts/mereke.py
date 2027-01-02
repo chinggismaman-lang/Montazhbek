@@ -35,7 +35,7 @@ def tf(name, wt):
 # ---------- сурет салу көмекшілері
 def fill(c, a=1.0, blur=0, add=False):
     p = skia.Paint(Color=alpha(c, a), AntiAlias=True)
-    if blur: p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, blur))
+    if blur > .05: p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, blur))
     if add: p.setBlendMode(skia.BlendMode.kPlus)
     return p
 
@@ -911,6 +911,7 @@ def sanaq(cv, T):
         if k > 0: cv.drawCircle(x, 322, 26 * k, fill(0xFFFFC94A, .6 * a, 12, True)); cv.drawPath(star(x, 322, 23 * k, 4, .55), fill(0xFFFFDC6A, a))
 def aishyq(cv, x, y, R, rot=-20, a=1.0):
     """алтын жарты ай"""
+    if R <= 1: return
     cv.save(); cv.translate(x, y); cv.rotate(rot); m = skia.Path(); m.addCircle(0, 0, R); n = skia.Path(); n.addCircle(R * .42, -R * .1, R * .82); p = skia.Op(m, n, skia.PathOp.kDifference_PathOp); g = fill(0xFFFFFFFF, a); g.setShader(skia.GradientShader.MakeLinear([(-R, -R), (R, R)], [0xFFFFF6CC, 0xFFFFCB45, 0xFFDD8F1A], [0, .5, 1])); cv.drawPath(p, stroke(0xFFFFC94A, R * .16, .5 * a, R * .14)); cv.drawPath(p, g); cv.restore()
 def mduga(cv, t, d):
     """дұға: жерден көкке көтерілген нұрлы тілектер"""
