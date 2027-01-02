@@ -752,7 +752,9 @@ def magash(cv, t, d):
         if n < 5: [br(x2, y2, a + da + .03 * sin(t * 2 + n), l * .76, n + 1, t0 + .13, -r) for da in ((-.5, .46) if n else (-.62, 0, .62))]
     br(540, 1130, -math.pi / 2, 205, 0, 0, 1); [(lambda p: (p.moveTo(540, 1120), p.quadTo(540 + m * 60, 1150, 540 + m * 150 * cl(k * 3), 1160), cv.drawPath(p, stroke(0xFFE2A52C, 13))))(skia.Path()) for m in (-1, 1)]
     for i, (x, y, n) in enumerate(L):
-        if n > 3: a = .6 + .4 * sin(t * 4 + i * 1.7); cv.drawCircle(x, y, 20, fill(0xFFFFD35A, .45 * a, 10, True)); leaf(cv, x, y, 34, (i * 67) % 360, (0xFFFFD35A, 0xFFFFB22E, 0xFFFFF0B0)[i % 3])
+        if n < 3: continue
+        a = .6 + .4 * sin(t * 4 + i * 1.7); cv.drawCircle(x, y, 34, fill(0xFFFFC22E, .28 * a, 16, True))
+        for m in range(5 if n < 5 else 4): r = random.Random(i * 7 + m); leaf(cv, x + 52 * (r.random() - .5), y + 46 * (r.random() - .5), 36 + 14 * r.random(), r.random() * 360 + 10 * sin(t * 3 + i + m), (0xFFFFD35A, 0xFFFFB22E, 0xFFFFE890, 0xFFF59E1E)[(i + m) % 4])
 def mbaq(cv, t, d):
     """шаңыраққа қонған бақ құсы"""
     rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
