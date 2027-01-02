@@ -707,6 +707,52 @@ def mjol(cv, t, d):
         v = (t * .55 + i / 7) % 1
         if v < u: z = 1 - .8 * v; x, y = 560 - 60 * v, 1900 - 1040 * v; cv.drawPath(poly([(x - 120 * z, y + 60 * z), (x, y), (x + 120 * z, y + 60 * z)]), stroke(0xFFFFC22E, 44 * z, .6, 20)); cv.drawPath(poly([(x - 120 * z, y + 60 * z), (x, y), (x + 120 * z, y + 60 * z)]), stroke(0xFFFFE08A, 24 * z, .95))
     for i in range(5): bird(cv, 180 + 190 * t + i * 75, 700 - 110 * t - abs(i - 2) * 50, .5, t * 9 + i, 0xFFFFFFFF, .95, 60)
+def mdombyra(cv, t, d):
+    """домбыра: шегі дірілдеп, әуені ою болып ұшады"""
+    cv.drawCircle(540, 760, 470, fill(0xFF140A08, .45, 130)); rays(cv, 540, 760, 1100, t, 20, .35); cv.save(); cv.translate(500, 860); cv.rotate(38 + 1.5 * sin(t * 5)); q = .55 + .45 * back(cl(t * 2.4)); cv.scale(q, q)
+    gr = lambda a, b, cs: skia.GradientShader.MakeLinear([(a, 0), (b, 0)], cs); nk = fill(0xFFFFFFFF); nk.setShader(gr(-17, 17, [0xFF5A2A12, 0xFFA85A28, 0xFF4A200C])); cv.drawRoundRect(skia.Rect.MakeLTRB(-17, -600, 17, -120), 8, 8, nk)
+    for i in range(11): cv.drawLine(-18, -560 + i * 38, 18, -560 + i * 38, stroke(0xFFF2D9A8, 4))
+    h = skia.Path(); h.moveTo(-18, -590); h.lineTo(-27, -700); h.quadTo(0, -740, 27, -700); h.lineTo(18, -590); h.close(); cv.drawPath(h, fill(0xFF7A3A18)); [(cv.drawLine(m * 24, y, m * 56, y, stroke(0xFF4A200C, 11)), cv.drawCircle(m * 60, y, 12, fill(0xFFE2A52C))) for m, y in ((-1, -680), (1, -645))]
+    b = skia.Path(); b.moveTo(0, -210); b.cubicTo(50, -190, 158, -60, 158, 70); b.cubicTo(158, 180, 80, 226, 0, 226); b.cubicTo(-80, 226, -158, 180, -158, 70); b.cubicTo(-158, -60, -50, -190, 0, -210); b.close(); cv.drawPath(b, fill(0xFF000000, .4, 22)); g = fill(0xFFFFFFFF); g.setShader(gr(-158, 158, [0xFFC9762E, 0xFFF0B566, 0xFFD98B3E, 0xFF9A4F1C])); cv.drawPath(b, g); cv.drawPath(b, stroke(0xFF5A2A12, 11))
+    cv.save(); cv.scale(.9, .9); cv.drawPath(b, stroke(0xFFFFE2A0, 3, .7)); cv.restore(); cv.drawCircle(0, 30, 21, fill(0xFF2A1006)); cv.drawCircle(0, 30, 29, stroke(0xFF7A3A18, 5)); cv.drawPath(horn(0, -75, 30), stroke(0xFF7A3A18, 6)); [cv.drawPath(horn(m * 88, 95, 24), stroke(0xFF7A3A18, 5)) for m in (-1, 1)]; cv.drawRoundRect(skia.Rect.MakeLTRB(-38, 140, 38, 154), 6, 6, fill(0xFF4A200C))
+    for m in (-1, 1): P = [(m * (6 + 4 * u) + 5 * sin(u * math.pi) * sin(t * 42 + m + u * 9), -600 + 745 * u) for u in [i / 50 for i in range(51)]]; cv.drawPath(poly(P), stroke(0xFFFFF6DC, 3.2))
+    cv.restore()
+    for i in range(9):
+        u = (t * .42 + i * .618) % 1; x, y = 480 + (i % 3 - 1) * 90 + (190 + 60 * (i % 4)) * u * (1 if i % 2 else -1) + 40 * sin(u * 7 + i), 860 - 560 * u; glow(cv, horn(x, y, 15 + 16 * u), 4, 1, a=sin(u * math.pi) * cl(t * 2))
+def mtereze(cv, t, d):
+    """терезе ашылып, ішке нұр құйылады"""
+    o = ez((t - .2) / .9); gl = skia.Rect.MakeLTRB(300, 340, 780, 900); cv.drawCircle(540, 620, 520, fill(0xFF120A1E, .5, 120)); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(0, 340), (0, 900)], [0xFF6FB2F2, 0xFFFFD9A0, 0xFFFFF3D6], [0, .7, 1])); cv.drawRect(gl, g)
+    cv.save(); cv.clipRect(gl); rays(cv, 540, 760 - 130 * o, 620, t * 1.5, 18, .8); cv.drawCircle(540, 760 - 130 * o, 92, fill(0xFFFFC22E)); cv.drawCircle(540, 760 - 130 * o, 150, fill(0xFFFFE08A, .7, 40)); [cv.drawPath(p, fill(c)) for p, c in ((poly([(300, 900), (300, 790), (420, 730), (560, 810), (690, 740), (780, 800), (780, 900)]), 0xFFDCE8FF), (poly([(300, 900), (300, 850), (520, 830), (780, 870), (780, 900)]), 0xFFFFFFFF))]; cv.restore()
+    for w, a in ((250, .22), (150, .26), (70, .3)):
+        p = poly([(300 - w * .1, 900), (780 + w * .1, 900), (780 + w, 1330), (300 - w, 1330)]); p.close(); q = fill(0xFFFFD873, 1, 12, True); q.setShader(skia.GradientShader.MakeLinear([(0, 900), (0, 1330)], [alpha(0xFFFFD873, a * 2 * o), alpha(0xFFFFD873, 0)])); cv.drawPath(p, q)
+    for m in (-1, 1):
+        cv.save(); cv.translate(540 + m * 240, 0); cv.scale(max(.16, 1 - .84 * o) * -m, 1); r = skia.Rect.MakeLTRB(0, 340, 240, 900); cv.drawRect(r, fill(0xFFBFE0FF, .28)); cv.drawRect(r, stroke(0xFFFFF4E0, 24)); cv.drawLine(0, 560, 240, 560, stroke(0xFFFFF4E0, 15)); [cv.drawPath(star(x, y, 30, 6, .3, .4), fill(0xFFFFFFFF, .7)) for x, y in ((60, 830), (150, 790), (70, 420))]; cv.restore()
+    cv.drawRect(gl.makeOutset(24, 24), stroke(0xFF8C4A22, 36)); cv.drawRect(gl.makeOutset(38, 38), stroke(GOLD, 6)); cv.drawRoundRect(skia.Rect.MakeLTRB(230, 915, 850, 960), 12, 12, fill(0xFFA85A28)); [cv.drawPath(horn(330 + 105 * i, 322, 13), stroke(GOLD, 4)) for i in range(5)]
+    for i in range(26): u = (t * .6 + i * .618) % 1; dot(cv, 540 + (230 + 190 * u) * sin(i * 2.4), 880 + 400 * u, 3 + i % 3 * 2, a=sin(u * math.pi) * o)
+def mdastar(cv, t, d):
+    """дөңгелек дастарқан: кеселер бірінен соң бірі жиналады"""
+    q = back(cl(t * 2.4)); cv.drawCircle(540, 720, 430, fill(0xFFFFB347, .35, 110, True)); cv.save(); cv.translate(540, 720); cv.scale(q, q); cv.drawCircle(10, 22, 395, fill(0xFF000000, .4, 26)); [cv.drawCircle(0, 0, r, fill(c)) for r, c in ((392, 0xFF6B3016), (376, 0xFF9A1E2B), (360, 0xFFFFF4E0), (226, 0xFFA5202F), (214, 0xFFFFF4E0))]; cv.drawCircle(0, 0, 376, stroke(GOLD, 6))
+    for i in range(16): cv.save(); cv.rotate(i * 22.5 + t * 3); cv.drawPath(horn(0, -338, 13), stroke(0xFFA5202F, 5)); cv.restore()
+    cv.drawCircle(4, 8, 138, fill(0xFF000000, .3, 12)); cv.drawCircle(0, 0, 134, fill(0xFF1B4FA8)); cv.drawCircle(0, 0, 134, stroke(GOLD, 7)); cv.drawCircle(0, 0, 112, fill(0xFFF7FAFF))
+    for i in list(range(7, 19)) + list(range(1, 7)) + [0]: R = 0 if i == 0 else (44 if i < 7 else 84); a = i * TAU / 6 + .3 if i < 7 else i * TAU / 12; x, y = R * cos(a), R * sin(a); cv.drawCircle(x + 2, y + 4, 29, fill(0xFF8A4A10, .6)); cv.drawCircle(x, y, 28, fill((0xFFE59A35, 0xFFF0AE4A)[i % 2])); cv.drawCircle(x - 7, y - 8, 9, fill(0xFFFFDE9A, .8, 3))
+    for i in range(8):
+        k = back(cl(t * 3.2 - .5 - i * .28))
+        if k <= 0: continue
+        a = -math.pi / 2 + i * TAU / 8; R = 284 + 260 * (1 - k); x, y = R * cos(a), R * sin(a); cv.save(); cv.translate(x, y); cv.scale(min(1, k), min(1, k)); cv.drawCircle(4, 8, 60, fill(0xFF000000, .3, 8)); cv.drawCircle(0, 0, 58, fill(0xFFFFFFFF)); cv.drawCircle(0, 0, 54, stroke(0xFF1B4FA8, 7)); cv.drawCircle(0, 0, 43, fill(0xFFC98A58)); cv.drawCircle(-11, -12, 14, fill(0xFFE8BC92, .8, 5)); cv.restore()
+        for j in range(3): u = (t * .7 + j / 3 + i * .13) % 1; cv.drawCircle(x + 10 * sin(t * 3 + j * 2 + i), y - 70 * u, 9 + 16 * u, fill(0xFFFFFFFF, .3 * (1 - u), 8))
+    cv.restore()
+def magash(cv, t, d):
+    """алтын бәйтерек: тамырынан өсіп, жапырағы жарқырайды"""
+    rays(cv, 540, 640, 1200, t, 22, .4 * cl(t)); cv.drawCircle(540, 650, 400, fill(0xFF1A1030, .35, 110)); k = cl(t / 1.25); L = []
+    def br(x, y, a, l, n, t0, r):
+        u = ez((k - t0) / .24)
+        if u <= 0: return
+        x2, y2 = x + l * u * cos(a), y + l * u * sin(a); p = skia.Path(); p.moveTo(x, y); p.quadTo(x + l * u * .5 * cos(a + .18 * r), y + l * u * .5 * sin(a + .18 * r), x2, y2); w = 30 * .66 ** n; cv.drawPath(p, stroke(GOLD, w * 2, .4, w)); cv.drawPath(p, stroke(0xFF9A5E10, w)); cv.drawPath(p, stroke(0xFFFFD35A, w * .55))
+        if n >= 2: L.append((x2, y2, n))
+        if n < 5: [br(x2, y2, a + da + .03 * sin(t * 2 + n), l * .76, n + 1, t0 + .13, -r) for da in ((-.5, .46) if n else (-.62, 0, .62))]
+    br(540, 1130, -math.pi / 2, 205, 0, 0, 1); [(lambda p: (p.moveTo(540, 1120), p.quadTo(540 + m * 60, 1150, 540 + m * 150 * cl(k * 3), 1160), cv.drawPath(p, stroke(0xFFE2A52C, 13))))(skia.Path()) for m in (-1, 1)]
+    for i, (x, y, n) in enumerate(L):
+        if n > 3: a = .6 + .4 * sin(t * 4 + i * 1.7); cv.drawCircle(x, y, 20, fill(0xFFFFD35A, .45 * a, 10, True)); leaf(cv, x, y, 34, (i * 67) % 360, (0xFFFFD35A, 0xFFFFB22E, 0xFFFFF0B0)[i % 3])
 def mbaq(cv, t, d):
     """шаңыраққа қонған бақ құсы"""
     rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
