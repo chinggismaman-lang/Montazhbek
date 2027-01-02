@@ -621,6 +621,92 @@ def mshana(cv, t, d):
     for i in range(22): v = (t * 2.2 + i * .618) % 1; cv.drawCircle(-170 - 260 * v, 20 - 130 * v * (i % 5) / 4 + 30 * v * v, 20 * (1 - v) + 4, fill(0xFFFFFFFF, .9 * (1 - v)))
     q = skia.Path(); q.moveTo(-215, 26); q.lineTo(190, 26); q.cubicTo(250, 26, 256, -40, 214, -54); cv.drawPath(q, stroke(0xFF8A4A22, 15)); [cv.drawLine(a, 24, a, -18, stroke(0xFF8A4A22, 12)) for a in (-140, 0, 120)]
     bala(cv, -128, -10, .84, t + 1, 0xFF8E5BD8, 0xFFFF8A3D, True, True); bala(cv, 66, -10, .92, t, 0xFFE8384F, 0xFF2E7BD6, False, True); cv.drawRoundRect(skia.Rect.MakeXYWH(-205, -28, 375, 19), 9, 9, fill(0xFFC7793A)); cv.restore()
+def tenge(cv, x, y, r, rot=0.0, a=1.0):
+    """алтын тиын: айналып тұрады"""
+    w = max(.16, abs(cos(rot))); cv.save(); cv.translate(x, y); cv.scale(w, 1); cv.drawCircle(3, 3, r, fill(0xFF8A5208, a)); cv.drawCircle(0, 0, r, fill(0xFFF0AE22, a)); cv.drawCircle(0, 0, r * .8, fill(0xFFFFD75A, a)); cv.drawPath(horn(0, 0, r * .3), stroke(0xFFB26E0C, r * .1, a)); cv.drawCircle(-r * .35, -r * .45, r * .16, fill(0xFFFFFFFF, .75 * a)); cv.restore()
+def tiyndar(cv, x, y, t, n=16, H0=520, W0=330, r=34):
+    """бұрқақтай атылып, қайта түсетін тиындар"""
+    for i in range(n):
+        u = (t * .75 + i * .618) % 1; dx = W0 * sin(i * 2.4); tenge(cv, x + dx * u, y - H0 * (.7 + .3 * cos(i * 1.7)) * 4 * u * (1 - u) * (1 if u < .5 else .8 + .2 * (1 - u)), r * (.75 + .25 * sin(i * 3.1)), t * 6 + i, cl(t * 3) * cl(u * 9) * cl((1 - u) * 5))
+def mstar(cv, t, d):
+    """жұлдыз биікке көтеріліп, жарқырайды"""
+    u = ez(t / 1.3); x, y = 200 + 340 * u, 1120 - 560 * u; P = [(200 + 340 * v, 1120 - 560 * v + 90 * sin(v * math.pi)) for v in [u * i / 30 for i in range(31)]]; y += 90 * sin(u * math.pi)
+    rays(cv, x, y, 760, t * 1.5, 20, .6 * u); cv.drawPath(poly(P), stroke(0xFFFFD35A, 46, .45, 24)); cv.drawPath(poly(P), stroke(0xFFFFF3C8, 9, .8, 3))
+    for i in range(18): v = (i * .618 + t * .4) % 1; twinkle(cv, 200 + 340 * u * v + 70 * sin(i * 3.1), 1120 - 560 * u * v + 60 * cos(i * 1.9), 12 + i % 3 * 8, .9 * (1 - v) + .1)
+    R = 80 + 90 * u + 8 * sin(t * 5); cv.drawCircle(x, y, R * 1.6, fill(0xFFFFC94A, .5, R * .6, True)); q = star(x, y, R, 5, .46, -math.pi / 2 + .12 * sin(t * 3)); cv.drawPath(q, fill(0xFFFFD75A)); cv.drawPath(q, stroke(0xFFFFF3C8, 7)); cv.drawPath(star(x, y, R * .55, 5, .46, -math.pi / 2 + .12 * sin(t * 3)), fill(0xFFFFF0B0))
+def mqalam(cv, t, d):
+    """алтын қауырсын қалам ою сызады"""
+    cv.save(); cv.translate(540, 1030); cv.scale(.8, .8); cv.translate(-540, -1030)
+    cv.drawCircle(540, 640, 470, fill(0xFF140A1E, .5, 130)); k = cl(t / 1.0); L = horn(540, 720, 185); glow(cv, L, 11, k)
+    for i in range(8): glow(cv, horn(190 + 100 * i, 1010, 20), 4, cl(k * 2.4 - .8 - i * .12))
+    m = skia.PathMeasure(part(L, max(.01, k)), False); px, py = 540, 720
+    while True:
+        r = m.getPosTan(m.getLength())
+        if r: px, py = r[0].x(), r[0].y()
+        if not m.nextContour(): break
+    if k >= 1: px += 130 * ez((t - 1.0) * 2); py -= 40 * ez((t - 1.0) * 2)
+    for i in range(10): u = (t * 1.6 + i * .618) % 1; dot(cv, px + 90 * u * sin(i * 2.4), py + 120 * u * u + 40 * u * cos(i), 4 * (1 - u) + 1, a=1 - u)
+    cv.save(); cv.translate(px, py); cv.rotate(32 + 5 * sin(t * 9)); f = skia.Path(); f.moveTo(0, -60); f.cubicTo(-70, -150, -66, -300, 10, -430); f.cubicTo(74, -310, 66, -150, 0, -60); f.close(); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-60, 0), (60, 0)], [0xFFFFFFFF, 0xFFFFE7B0, 0xFFE8A93A], [0, .5, 1])); cv.drawPath(f, g)
+    for i in range(9): y = -120 - i * 30; cv.drawLine(0, y, -44 + i * 2, y - 34, stroke(0xFFC98A22, 2.5, .6)); cv.drawLine(0, y, 44 - i * 2, y - 34, stroke(0xFFC98A22, 2.5, .6))
+    cv.drawLine(0, -12, 8, -420, stroke(0xFF9A5E10, 6)); n = poly([(0, 0), (-9, -30), (0, -64), (9, -30)]); n.close(); cv.drawPath(n, fill(0xFF5A3208)); cv.restore(); cv.restore()
+def mqadam(cv, t, d):
+    """қар үстінде алтын іздер күнге қарай жүреді"""
+    rays(cv, 640, 520, 1300, t, 22, .45)
+    for i in range(9):
+        a = back(cl(t * 5.2 - i * .75))
+        if a <= 0: continue
+        z = 1 - i * .088; x, y = 400 + i * 27 + (1 if i % 2 else -1) * 82 * z, 1190 - i * 66 + i * i * 1.6; cv.save(); cv.translate(x, y); cv.rotate(10); cv.scale(z * a, z * a * .8); h = fill(0xFFFFC23A, .6, 24, True); cv.drawOval(skia.Rect.MakeLTRB(-52, -84, 52, 80), h)
+        for c, e in ((0xFFB8740F, 5), (0xFFFFD35A, 0)): cv.drawOval(skia.Rect.MakeLTRB(-33, -74 + e, 33, 22 + e), fill(c)); cv.drawRoundRect(skia.Rect.MakeLTRB(-25, 32 + e, 25, 74 + e), 20, 20, fill(c))
+        cv.restore()
+    dust(cv, t * 2, 40)
+def msandyq(cv, t, d):
+    """оюлы сандық ашылып, ішінен алтын төгіледі"""
+    o = back(cl((t - .15) / .6)); cv.drawCircle(540, 830, 420, fill(0xFFFFB347, .45 * cl(o), 120, True)); rays(cv, 540, 850, 1000, t, 16, .6 * cl(o), a0=math.pi * 1.08, a1=math.pi * 1.92)
+    def ou(y, hh):
+        for i in range(5): cv.drawPath(horn(310 + i * 115, y + hh / 2, 24), stroke(GOLD, 6))
+    cv.drawOval(skia.Rect.MakeLTRB(220, 1120, 860, 1180), fill(0xFF000000, .45, 18)); H1 = 190; cv.save(); cv.translate(0, 860 - 120 * cl(o)); cv.scale(1, .55 + .45 * cl(o)); l = skia.Path(); l.moveTo(250, 0); l.cubicTo(250, -130, 330, -H1, 540, -H1); l.cubicTo(750, -H1, 830, -130, 830, 0); l.close(); cv.drawPath(l, fill(0xFF8E1F2A)); cv.drawPath(l, stroke(GOLD, 12)); ou(-120, 90); cv.restore()
+    if o > .1: q = poly([(250, 870), (830, 870), (830, 860 - 120 * o), (250, 860 - 120 * o)]); q.close(); cv.drawPath(q, fill(0xFF3A0E0C)); cv.drawOval(skia.Rect.MakeLTRB(270, 770, 810, 950), fill(0xFFFFC93C, .9 * cl(o), 16))
+    for i in range(26): r = random.Random(i); tenge(cv, 300 + 480 * r.random(), 868 - 62 * cl(o) * (.2 + r.random()) * (1 - abs(r.random() - .5)), 36, .5 * sin(i), cl(o * 2 - .3))
+    if o > .3: tiyndar(cv, 540, 840, t, 14)
+    b = skia.Rect.MakeLTRB(240, 870, 840, 1150); cv.drawRoundRect(b, 16, 16, fill(0xFFA5202F)); cv.drawRoundRect(b, 16, 16, stroke(GOLD, 12)); ou(990, 60); [cv.drawRect(skia.Rect.MakeLTRB(x, 870, x + 26, 1150), fill(0xFFE2A52C)) for x in (270, 784)]; cv.drawRoundRect(skia.Rect.MakeLTRB(500, 850, 580, 940), 12, 12, fill(0xFFFFD75A)); cv.drawCircle(540, 890, 12, fill(0xFF5A3208))
+def maltyn(cv, t, d):
+    """қар ұшқыны алтынға айналады"""
+    k = cl((t - .45) / .7); rays(cv, 540, 650, 1100, t, 22, .6 * k); R = 250 * back(cl(t * 2.6)); cv.drawCircle(540, 650, R * 1.25, fill(0xFF0A1C38, .4, 80)); cv.drawCircle(540, 650, R, fill(0xFFFFB020, .55 * k, 70, True))
+    def qar(c, c2):
+        for j in range(6):
+            cv.save(); cv.translate(540, 650); cv.rotate(j * 60 + t * 24)
+            for w, cc in ((24, c2), (14, c)):
+                cv.drawLine(0, 0, 0, -R, stroke(cc, w))
+                for y, l in ((.42, .2), (.64, .26), (.85, .15)): [cv.drawLine(0, -R * y, m * R * l, -R * (y + l * .75), stroke(cc, w * .85)) for m in (-1, 1)]
+            cv.drawCircle(0, -R, 15, fill(c)); cv.restore()
+        cv.drawPath(star(540, 650, R * .24, 6, .62, t * .42), fill(c))
+    qar(0xFFFFFFFF, 0xFF7FB6F0)
+    if k > 0: cv.save(); cv.clipRect(skia.Rect.MakeLTRB(0, 980 - 660 * k, W, H)); qar(0xFFFFD04A, 0xFFB8740F); cv.restore()
+    if 0 < k < 1: cv.drawLine(250, 980 - 660 * k, 830, 980 - 660 * k, stroke(0xFFFFF6D0, 16, .8, 12))
+    for i in range(18): u = cl((t - 1.0) * .9 - i * .01); twinkle(cv, 540 + (200 + 330 * u) * cos(i * 2.4), 650 + (200 + 330 * u) * sin(i * 2.4), 14 + i % 4 * 8, sin(u * math.pi))
+def mqorjyn(cv, t, d):
+    """оюлы қалта алтынға толады"""
+    cv.drawCircle(540, 860, 430, fill(0xFFFFB347, .4, 130, True)); rays(cv, 540, 800, 1100, t, 20, .4); tiyndar(cv, 540, 820, t + .5, 16, 470, 290); q = 1 + .03 * sin(t * 7); cv.save(); cv.translate(540, 1170); cv.scale(back(cl(t * 3)) * q, back(cl(t * 3)) * (2 - q)); cv.drawOval(skia.Rect.MakeLTRB(-240, -26, 240, 30), fill(0xFF000000, .45, 16))
+    for i in range(9): tenge(cv, -128 + i * 32, -352 - 22 * sin(i * 2.2), 34, .4 * sin(i))
+    b = skia.Path(); b.moveTo(-130, -330); b.cubicTo(-110, -270, -250, -200, -240, -90); b.cubicTo(-236, 10, -120, 8, 0, 8); b.cubicTo(120, 8, 236, 10, 240, -90); b.cubicTo(250, -200, 110, -270, 130, -330); b.quadTo(0, -300, -130, -330); b.close(); g = fill(0xFFFFFFFF); g.setShader(skia.GradientShader.MakeLinear([(-240, 0), (240, 0)], [0xFF12635E, 0xFF23A79C, 0xFF0D4B48], [0, .4, 1])); cv.drawPath(b, g); cv.drawPath(b, stroke(GOLD, 9))
+    cv.drawPath(horn(0, -110, 58), stroke(GOLD, 13)); [cv.drawPath(horn(m * 155, -75, 24), stroke(GOLD, 7)) for m in (-1, 1)]; r = skia.Path(); r.moveTo(-122, -262); r.quadTo(0, -232, 122, -262); cv.drawPath(r, stroke(0xFFE8384F, 20))
+    for m in (-1, 1): cv.drawLine(m * 20, -246, m * 62 + 8 * sin(t * 6), -165, stroke(0xFFE8384F, 11)); cv.drawCircle(m * 62 + 8 * sin(t * 6), -158, 15, fill(GOLD))
+    cv.restore()
+def mkulki(cv, t, d):
+    """күліп тұрған күн"""
+    y = 660 + 260 * (1 - back(cl(t * 1.9))); rays(cv, 540, y, 1400, t * 1.5, 24, .5); cv.drawCircle(540, y, 330, fill(0xFFFFB020, .6, 90, True)); cv.save(); cv.translate(540, y); cv.rotate(5 * sin(t * 6))
+    for i in range(16):
+        cv.save(); cv.rotate(i * 22.5 + t * 20); L = 285 + 24 * sin(t * 8 + i * math.pi); p = poly([(-30, -205), (0, -L), (30, -205)]); p.close(); cv.drawPath(p, fill((0xFFFFC22E, 0xFFFF9A2E)[i % 2])); cv.restore()
+    cv.drawCircle(0, 0, 212, fill(0xFFFFD84A)); cv.drawCircle(-50, -60, 120, fill(0xFFFFF0A0, .55, 40))
+    for m in (-1, 1): e = skia.Path(); e.moveTo(m * 76 - 36, -18); e.quadTo(m * 76, -76, m * 76 + 36, -18); cv.drawPath(e, stroke(0xFF6B3208, 15)); cv.drawCircle(m * 128, 36, 36, fill(0xFFFF7A5C, .6, 10))
+    k = 1 + .12 * sin(t * 10); o = skia.Path(); o.moveTo(-86, 30); o.quadTo(0, 52, 86, 30); o.cubicTo(74, 30 + 118 * k, -74, 30 + 118 * k, -86, 30); o.close(); cv.drawPath(o, fill(0xFF8C2A1C)); cv.save(); cv.clipPath(o, doAntiAlias=True); cv.drawRect(skia.Rect.MakeLTRB(-90, 20, 90, 60), fill(0xFFFFFFFF)); cv.drawOval(skia.Rect.MakeLTRB(-50, 84, 50, 160), fill(0xFFFF8A7A)); cv.restore(); cv.restore()
+def mjol(cv, t, d):
+    """ақ жолдың үстімен алтын нұр алға жүгіреді"""
+    u = ez(t / 1.1); P = [(560 - 60 * v + 26 * sin(v * 5), 1900 - 1040 * v) for v in [u * i / 40 for i in range(41)]]; rays(cv, 500, 820, 1300, t, 22, .55 * u, a0=math.pi, a1=TAU); cv.drawCircle(500, 830, 210, fill(0xFFFFC94A, .6 * u, 90, True))
+    for i in range(7):
+        v = (t * .55 + i / 7) % 1
+        if v < u: z = 1 - .8 * v; x, y = 560 - 60 * v, 1900 - 1040 * v; cv.drawPath(poly([(x - 120 * z, y + 60 * z), (x, y), (x + 120 * z, y + 60 * z)]), stroke(0xFFFFC22E, 44 * z, .6, 20)); cv.drawPath(poly([(x - 120 * z, y + 60 * z), (x, y), (x + 120 * z, y + 60 * z)]), stroke(0xFFFFE08A, 24 * z, .95))
+    for i in range(5): bird(cv, 180 + 190 * t + i * 75, 700 - 110 * t - abs(i - 2) * 50, .5, t * 9 + i, 0xFFFFFFFF, .95, 60)
 def mbaq(cv, t, d):
     """шаңыраққа қонған бақ құсы"""
     rays(cv, 540, 820, 1500, t, 24, .22 * ez(t * 2)); shanyrak(cv, 540, 820, 220, t / .6, t * .25); u = ss(t / 1.1); x, y = 1150 - 610 * u, 330 + 235 * u - 60 * sin(u * math.pi); cv.drawCircle(x, y, 170, fill(0xFFE08A1E, .5, 60)); dove(cv, x, y, 1.5, t * (13 if u < 1 else 3), -1, 14 * (1 - u))
